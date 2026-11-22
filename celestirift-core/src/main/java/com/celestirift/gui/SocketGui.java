@@ -258,7 +258,8 @@ public final class SocketGui implements InventoryHolder {
             String name = plugin.gemDefs().get(ing).map(d -> d.name() != null ? d.name() : d.id()).orElse(ing);
             lore.add(ItemBuilder.mm((have ? "<green>✔ " : "<red>✘ ") + "<reset>" + name));
         }
-        lore.add(ItemBuilder.mm(all ? "<green>Click: fuse and socket" : "<dark_gray>Missing ingredients"));
+        lore.add(ItemBuilder.mm(all ? "<green>Click: fuse (socketed if there's room, else to inventory)"
+                : "<dark_gray>Missing ingredients"));
         ItemBuilder.setLore(item, lore);
         if (!all) {
             item.setAmount(1);
@@ -357,16 +358,30 @@ public final class SocketGui implements InventoryHolder {
             }
         }
         SocketData.Socket result = fusionSocket(r);
-        if (result == null || !checkWeaponHasRoom(!result.isActive())) return;
+        if (result == null) return;
         if (!new GemFuseEvent(player, r.id(), r.ingredients(), r.hasResultGem() ? r.resultGem() : r.skill()).callEvent()) {
             return;
         }
         for (String ing : r.ingredients()) {
             takeOneGem(ing);
         }
-        plugin.sockets().add(weapon, result);
         player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 40, 0.6, 0.8, 0.6, 0.08);
-        success("✦ Fused " + r.id() + "!", Sound.BLOCK_BEACON_ACTIVATE);
+        // Socket the result when the weapon can take it; otherwise hand the fused gem over
+        // (no weapon, no free socket, or an active gem on armour) so fusing never dead-ends.
+        if (canSocket(!result.isActive())) {
+            plugin.sockets().add(weapon, result);
+            success("✦ Fused " + r.id() + " and socketed it!", Sound.BLOCK_BEACON_ACTIVATE);
+        } else {
+            give(resultItem(r));
+            success("✦ Fused " + r.id() + " - the gem is in your inventory", Sound.BLOCK_BEACON_ACTIVATE);
+        }
+    }
+
+    /** Whether the selected weapon has a free socket that accepts this kind of gem (no message). */
+    private boolean canSocket(boolean passive) {
+        return weapon != null
+                && (passive || !SocketData.isArmor(weapon))
+                && plugin.sockets().get(weapon).size() < plugin.sockets().getSlots(weapon);
     }
 
     private @Nullable SocketData.Socket fusionSocket(FusionRecipe r) {
