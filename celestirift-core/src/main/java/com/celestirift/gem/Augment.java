@@ -15,11 +15,21 @@ import com.celestirift.util.Registries;
  * @param buffType     potion effect name applied on cast (empty = none)
  * @param buffDuration ticks
  * @param buffLevel    amplifier level (1-based)
+ * @param element      elements.yml id this rune adds to weapon hits (empty = none)
  */
 public record Augment(double power, double range, double cooldown,
-                      String buffType, int buffDuration, int buffLevel) {
+                      String buffType, int buffDuration, int buffLevel, String element) {
 
-    public static final Augment NONE = new Augment(1, 1, 1, "", 0, 0);
+    public static final Augment NONE = new Augment(1, 1, 1, "", 0, 0, "");
+
+    /** An augment without an element. */
+    public Augment(double power, double range, double cooldown, String buffType, int buffDuration, int buffLevel) {
+        this(power, range, cooldown, buffType, buffDuration, buffLevel, "");
+    }
+
+    public boolean hasElement() {
+        return element != null && !element.isBlank();
+    }
 
     public boolean hasBuff() {
         return hasBuffType() && buffDuration > 0;
@@ -31,7 +41,7 @@ public record Augment(double power, double range, double cooldown,
     }
 
     public boolean isIdentity() {
-        return power == 1 && range == 1 && cooldown == 1 && !hasBuff();
+        return power == 1 && range == 1 && cooldown == 1 && !hasBuff() && !hasElement();
     }
 
     /** Combine multipliers only (buffs are applied per-passive, not merged). */
@@ -63,11 +73,20 @@ public record Augment(double power, double range, double cooldown,
 
     // --- Field-level (de)serialization; the socket layer joins/splits --------
 
-    /** The six augment fields as strings, in the order {@link #deserialize} expects. */
+    /**
+     * The augment fields as strings, in the order {@link #deserialize} expects. The element
+     * is a 7th field written only when set, so older items and sockets still read the same.
+     */
     public String[] toFields() {
-        return new String[]{
+        String[] base = {
                 String.valueOf(power), String.valueOf(range), String.valueOf(cooldown),
                 buffType == null ? "" : buffType, String.valueOf(buffDuration), String.valueOf(buffLevel)};
+        if (!hasElement()) {
+            return base;
+        }
+        String[] out = java.util.Arrays.copyOf(base, 7);
+        out[6] = element;
+        return out;
     }
 
     public static Augment deserialize(String[] parts, int offset) {
@@ -78,7 +97,8 @@ public record Augment(double power, double range, double cooldown,
                     Double.parseDouble(parts[offset + 2]),
                     parts[offset + 3],
                     Integer.parseInt(parts[offset + 4]),
-                    Integer.parseInt(parts[offset + 5]));
+                    Integer.parseInt(parts[offset + 5]),
+                    parts.length > offset + 6 ? parts[offset + 6] : "");
         } catch (RuntimeException e) {
             return NONE;
         }

@@ -169,6 +169,37 @@ public final class CombatRules {
         return true;
     }
 
+    private static int skillDamageDepth;
+
+    /** True while a skill mechanic is dealing damage (so listeners can tell it from a weapon swing). */
+    public static boolean inSkillDamage() {
+        return skillDamageDepth > 0;
+    }
+
+    /**
+     * Deal skill damage through {@code deal}. With {@code pierce}, the hit ignores the victim's
+     * hurt cooldown (the 10 ticks after a hit when weaker hits are ignored) and leaves it as it
+     * was, so damage over time and status effects neither get swallowed nor block the next
+     * weapon hit.
+     */
+    public static void skillDamage(LivingEntity victim, boolean pierce, Runnable deal) {
+        int noDamageTicks = victim.getNoDamageTicks();
+        double lastDamage = victim.getLastDamage();
+        if (pierce) {
+            victim.setNoDamageTicks(0);
+        }
+        skillDamageDepth++;
+        try {
+            deal.run();
+        } finally {
+            skillDamageDepth--;
+            if (pierce && victim.isValid() && !victim.isDead()) {
+                victim.setNoDamageTicks(noDamageTicks);
+                victim.setLastDamage(lastDamage);
+            }
+        }
+    }
+
     /** Damage multiplier for this pair (PvP scaling). */
     public static double damageMultiplier(@Nullable Entity caster, Entity victim) {
         if (caster != null && side(caster) instanceof Player && (victim instanceof Player

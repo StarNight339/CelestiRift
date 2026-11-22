@@ -18,6 +18,7 @@ gems/storm.yml      Storm Gem
 gems/steel.yml      Blade Gem
 gems/runes.yml      Rune of Power, Farsight, Warding, Ironskin
 gems/fusion.yml     Blackfire, Blizzard, Radiant (fusion results)
+gems/elements.yml   Rune of Fire, Frost, Storm, Shadow, Light (element runes, see 15-elements.md)
 ```
 
 Each gem's skill lives in `skills/gems/<skill>.yml`.

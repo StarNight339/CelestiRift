@@ -62,6 +62,39 @@ fire_table:
 
 ใช้กับปุ่มใน GUI (`gui/*.yml`) ได้เหมือนกัน
 
+## โมเดลของ boss
+
+boss สวมโมเดลเคลื่อนไหวของ OrionRP ได้ (ไฟล์ Blockbench `.bbmodel` ใน
+`contents/<ns>/models/animated/`) ระหว่างสวม ตัวมอนจะล่องหนและไม่ถืออะไร
+
+```yaml
+# bosses/ignareth.yml
+Ignareth:
+  model: celestirift:ignareth   # contents/celestirift/models/animated/ignareth.bbmodel
+```
+
+boss เล่น animation เหล่านี้เองถ้าโมเดลมี
+
+| animation | เมื่อ |
+|---|---|
+| `idle` / `walk` | ยืนนิ่ง / เดิน (loop) |
+| `attack` | ตีระยะประชิด |
+| `death` | เล่นตรงที่ตาย แล้วโมเดลหายไปหลัง 3 วินาที |
+
+animation อื่นสั่งจาก skill ด้วย `animate` ค่า `lock` คือจำนวน tick ที่พักการสลับ idle/walk
+ให้ animation เล่นจบ ถ้าโมเดลไม่มี animation ชื่อนั้นจะข้ามไป
+
+```yaml
+- animate: { name: supernova, speed: 1, lock: 70 }
+```
+
+ถ้าไม่มี OrionRP หรือยังไม่มีโมเดล boss ใช้ร่างปกติ `/cr validate` จะเตือนเมื่อมี OrionRP แต่ไม่พบ id ของโมเดล
+
+โมเดล Ignareth ตั้งต้นที่มี animation ครบ และคู่มือการปั้นโมเดล อยู่ในโฟลเดอร์ `orionrp/` ของ repository
+คัดลอก `orionrp/contents/celestirift/` ไปที่ `plugins/OrionRP/contents/` แล้ว `/orp rebuild`
+
+โมเดลไม่ถูกย่อขยายตาม `scale` ของ boss ให้ปั้นที่ขนาดจริง (16 px = 1 บล็อก)
+
 ## เอฟเฟกต์จากรูปภาพ (sprite)
 
 `display` แบบ `type: sprite` แสดงรูป glyph เป็นภาพแบน สว่างเต็มที่ และหันหน้าเข้าหาผู้เล่นเสมอ

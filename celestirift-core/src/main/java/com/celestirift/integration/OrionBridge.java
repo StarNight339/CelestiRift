@@ -65,4 +65,34 @@ final class OrionBridge implements Orion.Bridge {
     public int width(Component text) {
         return api.textWidth(text);
     }
+
+    @Override
+    public java.util.Set<String> modelIds() {
+        return api.modelIds();
+    }
+
+    @Override
+    public java.util.List<String> modelAnimations(String id) {
+        return api.modelAnimations(id);
+    }
+
+    @Override
+    public org.bukkit.entity.@Nullable Entity attachModel(String id, org.bukkit.entity.Entity target) {
+        return api.attachModel(id, target);
+    }
+
+    @Override
+    public @Nullable String modelId(org.bukkit.entity.@Nullable Entity entity) {
+        return api.modelId(entity);
+    }
+
+    @Override
+    public boolean playAnimation(org.bukkit.entity.Entity model, String animation, float speed) {
+        return api.playAnimation(model, animation, speed);
+    }
+
+    @Override
+    public boolean removeModel(org.bukkit.entity.Entity model) {
+        return api.removeModel(model);
+    }
 }

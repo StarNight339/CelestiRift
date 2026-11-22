@@ -29,6 +29,93 @@ public final class Orion {
         void hud(Player player, String layer, @Nullable Component content, int x, int ticks);
 
         int width(Component text);
+
+        /** Ids of OrionRP animated models (contents/ns/models/animated/name.bbmodel). */
+        java.util.Set<String> modelIds();
+
+        java.util.List<String> modelAnimations(String id);
+
+        @Nullable org.bukkit.entity.Entity attachModel(String id, org.bukkit.entity.Entity target);
+
+        @Nullable String modelId(@Nullable org.bukkit.entity.Entity entity);
+
+        boolean playAnimation(org.bukkit.entity.Entity model, String animation, float speed);
+
+        boolean removeModel(org.bukkit.entity.Entity model);
+    }
+
+    private static volatile boolean modelsBroken; // an older OrionRP without the model API
+
+    /** Run a model call; an OrionRP too old for models turns them off with one warning. */
+    private static <T> T models(java.util.function.Function<Bridge, T> call, T fallback) {
+        Bridge b = bridge;
+        if (b == null || modelsBroken) {
+            return fallback;
+        }
+        try {
+            return call.apply(b);
+        } catch (LinkageError e) {
+            modelsBroken = true;
+            CelestiRift p = plugin;
+            if (p != null) {
+                p.getLogger().warning("This OrionRP has no animated-model API (" + e
+                        + ") - update OrionRP to use boss models. Bosses keep their normal look.");
+            }
+            return fallback;
+        }
+    }
+
+    /** True if OrionRP has built the animated model {@code id} (e.g. celestirift:ignareth). */
+    public static boolean hasModel(String id) {
+        return models(b -> b.modelIds().contains(id), false);
+    }
+
+    /** Whether models can be checked at all (OrionRP with the model API). */
+    public static boolean modelsAvailable() {
+        return models(b -> true, false);
+    }
+
+    /** The OrionRP model riding {@code holder}, or null. */
+    public static org.bukkit.entity.@Nullable Entity modelOf(org.bukkit.entity.Entity holder) {
+        return models(b -> {
+            for (var passenger : holder.getPassengers()) {
+                if (b.modelId(passenger) != null) {
+                    return passenger;
+                }
+            }
+            return null;
+        }, null);
+    }
+
+    /** Put model {@code id} on {@code holder} (or return the one it already wears). */
+    public static org.bukkit.entity.@Nullable Entity wearModel(String id, org.bukkit.entity.Entity holder) {
+        var existing = modelOf(holder);
+        if (existing != null) {
+            return existing;
+        }
+        return models(b -> b.attachModel(id, holder), null);
+    }
+
+    /**
+     * Play an animation on a model (or on the model {@code entity} wears). False when there is no
+     * model or it has no animation of that name, so skills can ask for animations a model lacks.
+     */
+    public static boolean animate(org.bukkit.entity.Entity entity, String animation, float speed) {
+        return models(b -> {
+            var model = b.modelId(entity) != null ? entity : modelOf(entity);
+            if (model == null) {
+                return false;
+            }
+            String id = b.modelId(model);
+            if (id == null || !b.modelAnimations(id).contains(animation)) {
+                return false;
+            }
+            return b.playAnimation(model, animation, speed);
+        }, false);
+    }
+
+    public static boolean removeModel(org.bukkit.entity.Entity model) {
+        return models(b -> b.removeModel(model), false);
     }
 
     private static volatile @Nullable Bridge bridge;

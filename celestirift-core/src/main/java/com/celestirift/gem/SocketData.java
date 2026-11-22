@@ -300,6 +300,10 @@ public final class SocketData {
                 block.add(line("<light_purple> ✦ " + augmentSummary(s.augment())));
             }
         }
+        var elementSummary = elementSummary(sockets);
+        if (!elementSummary.isEmpty()) {
+            block.add(line("<gray> Elements: " + elementSummary));
+        }
         lore.addAll(block);
 
         ItemBuilder.setLore(item, lore);
@@ -315,8 +319,26 @@ public final class SocketData {
         });
     }
 
-    private static String augmentSummary(Augment a) {
+    /** The weapon's elements after combining (socket order matters), e.g. "♨ Steam + ⚡ Storm". */
+    private String elementSummary(List<Socket> sockets) {
+        if (plugin.elements() == null) {
+            return "";
+        }
+        List<String> ids = new ArrayList<>();
+        for (Socket s : sockets) {
+            if (!s.isActive() && s.augment().hasElement()) {
+                ids.add(s.augment().element());
+            }
+        }
+        return ids.isEmpty() ? "" : plugin.elements().summary(plugin.elements().resolve(ids));
+    }
+
+    private String augmentSummary(Augment a) {
         List<String> parts = new ArrayList<>();
+        if (a.hasElement()) {
+            parts.add(plugin.elements() == null ? a.element()
+                    : plugin.elements().get(a.element()).map(e -> e.label() + "<light_purple>").orElse(a.element()));
+        }
         if (a.power() != 1) parts.add("Pwr " + signPct(a.power()));
         if (a.range() != 1) parts.add("Rng " + signPct(a.range()));
         if (a.cooldown() != 1) parts.add("CD " + signPct(a.cooldown()));

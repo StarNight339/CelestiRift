@@ -13,7 +13,8 @@ import java.util.Locale;
  * - aura: { id: Mark, duration: 100, maxstacks: 5, type: debuff, damage-taken: 0.05 }
  *   target: target
  * </pre>
- * Modifiers are per stack: {@code damage-taken: 0.05} with 3 stacks = +15% damage taken.
+ * Modifiers are per stack: {@code damage-taken: 0.05} with 3 stacks = +15% damage taken;
+ * {@code healing: -0.25} = 25% less healing received, {@code armor: -0.1} = 10% less armour.
  */
 public record AuraSpec(
         String id,
@@ -31,6 +32,8 @@ public record AuraSpec(
         double damageDealt,
         double damageTaken,
         double speed,
+        double healing,
+        double armor,
         NumberValue shield,
         @Nullable String particle) {
 
@@ -54,6 +57,8 @@ public record AuraSpec(
                 cfg.getDouble(0, "damage-dealt", "dealt"),
                 cfg.getDouble(0, "damage-taken", "taken"),
                 cfg.getDouble(0, "speed"),
+                cfg.getDouble(0, "healing", "healing-received"),
+                cfg.getDouble(0, "armor", "armour"),
                 cfg.getNumber(0, "shield"),
                 blank(cfg.getString("", "particle")));
     }

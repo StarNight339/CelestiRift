@@ -64,6 +64,41 @@ fire_table:
 
 The same action works on GUI buttons (`gui/*.yml`).
 
+## Boss models
+
+A boss can wear an OrionRP animated model (a Blockbench `.bbmodel` in
+`contents/<ns>/models/animated/`). While it wears one, the mob is invisible and empty-handed:
+
+```yaml
+# bosses/ignareth.yml
+Ignareth:
+  model: celestirift:ignareth   # contents/celestirift/models/animated/ignareth.bbmodel
+```
+
+The boss plays these animations by itself, when the model has them:
+
+| animation | when |
+|---|---|
+| `idle` / `walk` | standing / moving (loop) |
+| `attack` | it hits something in melee |
+| `death` | where it died; the model is removed 3 s later |
+
+Skills play any other animation with `animate`. `lock` holds off idle/walk for that many ticks
+so the animation can finish. A missing animation is skipped:
+
+```yaml
+- animate: { name: supernova, speed: 1, lock: 70 }
+```
+
+Without OrionRP, or before the model exists, the boss keeps its normal look. `/cr validate`
+warns when OrionRP is installed but the model id is unknown.
+
+A starter Ignareth model with every animation it uses, and a modelling guide, are in the
+repository's `orionrp/` folder. Copy `orionrp/contents/celestirift/` to
+`plugins/OrionRP/contents/` and run `/orp rebuild`.
+
+The model is not resized by the boss's `scale`: build it at full size (16 px = 1 block).
+
 ## Textured effects (sprites)
 
 `display` with `type: sprite` shows glyph images as a flat, full-bright picture that faces the

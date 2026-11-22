@@ -62,6 +62,28 @@ before updating. Existing skills, gems and fusions keep working.
   `"6 + <caster.level> * 0.5"`, evaluated on every cast. API: `ConfigMap#getNumber`,
   `ConfigMap#getChoice`.
 
+### Elements (`elements.yml`)
+- Warframe-style elements: 5 base elements (Fire, Frost, Storm, Shadow, Holy) from element
+  runes, and 10 combined elements made by neighbouring runes in socket order (Steam, Blast,
+  Blackfire, Solar, Blizzard, Corrode, Crystal, Gravity, Zeal, Eclipse).
+- Weapon hits (melee, arrows, tridents, and optionally skills) deal bonus element damage and
+  roll status chances. Statuses are ordinary skills in `skills/elements/statuses.yml`.
+- Weaknesses and immunities per mob type (`modifiers:`) and per boss (`elements:`).
+- Existing servers get `elements.yml`, the status skills and the runes on first start.
+- New skill options: `damage`/`chain` `pierce`, aura `healing` and `armor`, `push`
+  `from: origin`, and the `confuse` mechanic.
+- Fixed: an aura tick that killed its holder could throw an error.
+
+### New boss: Ignareth, the Star-Devouring Flame
+- A giant fire god (`bosses/ignareth.yml`, `skills/bosses/ignareth.yml`): meteor volleys, a
+  ring-shaped Solar Flare, Godfire (burn + anti-heal), Starborn minions at 70%, a Supernova
+  pull-and-blast at 40%, and an enrage at 15%. Immune to Fire, weak to Frost.
+- Bosses take `scale:` (size multiplier).
+- Bosses can wear an OrionRP animated model (`model: celestirift:ignareth`): the mob turns
+  invisible, plays idle / walk / attack / death by itself, and skills play other animations
+  with the new `animate` mechanic. A starter Ignareth `.bbmodel` with every animation and a
+  modelling guide are in `orionrp/`. Without OrionRP nothing changes.
+
 ### Resource pack
 - Gem tiers, runes, Shardvoid and skill scrolls have custom models and tooltip styles.
 - Per-gem and per-tier looks (`resource-pack.gem-models`, `tier-models`), e.g. models from

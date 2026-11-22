@@ -34,6 +34,7 @@ public final class ChainMechanic implements TargetedEntityMechanic {
     private final int delay;
     private final Color color;
     private final String onHit;
+    private final boolean pierce;
 
     public ChainMechanic(CelestiRift plugin, ConfigMap cfg) {
         this.plugin = plugin;
@@ -44,6 +45,7 @@ public final class ChainMechanic implements TargetedEntityMechanic {
         this.delay = Math.max(0, cfg.getInt(3, "delay"));
         this.color = parse(cfg.getString("#9be7ff", "color", "c"));
         this.onHit = cfg.getString("", "onhit");
+        this.pierce = cfg.getBoolean(false, "pierce", "ignoreinvulnerability");
     }
 
     private static Color parse(String hex) {
@@ -75,11 +77,13 @@ public final class ChainMechanic implements TargetedEntityMechanic {
         double dmg = Math.max(0, damage.get(meta, target)) * meta.power() * mult
                 * CombatRules.damageMultiplier(meta.caster(), target);
         if (dmg > 0) {
-            if (meta.caster() instanceof LivingEntity src) {
-                target.damage(dmg, src);
-            } else {
-                target.damage(dmg);
-            }
+            CombatRules.skillDamage(target, pierce, () -> {
+                if (meta.caster() instanceof LivingEntity src) {
+                    target.damage(dmg, src);
+                } else {
+                    target.damage(dmg);
+                }
+            });
         }
         if (!onHit.isBlank()) {
             plugin.skills().cast(onHit, new SkillMetadata(meta.caster(), target, to, meta.power()));

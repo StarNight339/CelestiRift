@@ -18,6 +18,7 @@ gems/storm.yml      Storm Gem
 gems/steel.yml      Blade Gem
 gems/runes.yml      Rune of Power, Farsight, Warding, Ironskin
 gems/fusion.yml     Blackfire, Blizzard, Radiant (ผลจาก fusion)
+gems/elements.yml   Rune of Fire, Frost, Storm, Shadow, Light (rune ธาตุ ดูหน้า Elements)
 ```
 
 skill ของแต่ละ gem อยู่ที่ `skills/gems/<skill>.yml`

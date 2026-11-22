@@ -94,6 +94,16 @@ public final class GemManager implements com.celestirift.util.Restorable {
                 trigger = TriggerType.RIGHT_CLICK;
             }
             Augment augment = Augment.NONE;
+            String element = sec.getString("element", "").trim().toUpperCase(Locale.ROOT);
+            if (!element.isEmpty() && type != SocketType.PASSIVE) {
+                diag.warn(file.path(), file.lines().find(id, "element"), id,
+                        "'element' only works on passive runes (type: PASSIVE) - ignored");
+                element = "";
+            }
+            if (!element.isEmpty() && plugin.elements().get(element).isEmpty()) {
+                diag.warn(file.path(), file.lines().find(id, "element"), id, "unknown element '" + element
+                        + "' (see elements.yml)", Suggest.closest(element, plugin.elements().ids()));
+            }
             if (type == SocketType.PASSIVE) {
                 augment = new Augment(
                         sec.getDouble("power", 1.0),
@@ -101,7 +111,8 @@ public final class GemManager implements com.celestirift.util.Restorable {
                         sec.getDouble("cooldown", 1.0),
                         sec.getString("buff.type", ""),
                         sec.getInt("buff.duration", 0),
-                        sec.getInt("buff.level", 1));
+                        sec.getInt("buff.level", 1),
+                        element);
             }
             String material = sec.getString("material");
             String name = sec.getString("name");
@@ -113,5 +124,5 @@ public final class GemManager implements com.celestirift.util.Restorable {
     }
 
     private static final List<String> KEYS = List.of("type", "skill", "tier", "trigger", "material", "name",
-            "lore", "model", "power", "range", "cooldown", "buff");
+            "lore", "model", "power", "range", "cooldown", "buff", "element");
 }

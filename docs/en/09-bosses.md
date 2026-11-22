@@ -10,9 +10,14 @@ health phases / on death, and its own loot. Bosses survive chunk unloads and res
 ```
 bosses/frost_lord.yml          the boss and its loot
 skills/bosses/frost_lord.yml   its moves (FrostLord_*)
+bosses/ignareth.yml            Ignareth, the Star-Devouring Flame (fire god)
+skills/bosses/ignareth.yml     its moves (Ignareth_*)
 ```
 
 Sub-folders and `.yaml` work. `bosses.yml` is the field reference.
+Bundled bosses are copied on a fresh install only. On an existing server, copy
+`bosses/ignareth.yml` and `skills/bosses/ignareth.yml` from the jar (or the repository) and
+`/cr reload`.
 
 ```yaml
 # bosses/frost_lord.yml
@@ -49,6 +54,9 @@ FrostLord:
 | `skills.on-damaged` | `{ skill, chance }` |
 | `skills.phases` | `{ below: 50%, skill }`, each fires once |
 | `loot` | `xp`, `looting-bonus`, `drops` |
+| `scale` | size multiplier (`2.2` = a giant), default 1 |
+| `model` | OrionRP animated model the boss wears, e.g. `celestirift:ignareth` (see [OrionRP](14-orionrp.md#boss-models)) |
+| `elements` | element multipliers, `{ FIRE: 0, FROST: 1.75 }` (see [Elements](15-elements.md)) |
 
 ## Writing boss moves
 

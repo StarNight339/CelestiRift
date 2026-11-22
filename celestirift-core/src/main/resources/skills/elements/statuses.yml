@@ -1,0 +1,216 @@
+# yaml-language-server: $schema=../../schema/skills.schema.json
+# =====================================================================
+#  Element statuses - the "proc" skills of elements.yml.
+#
+#  A proc is cast by the attacker with @trigger = the victim, origin = the victim,
+#  and <power> = the damage of the hit that procced it. Every damage amount here is
+#  a fraction of that hit: "damage: 0.3" deals 30% of it.
+#
+#  Damage over time uses "pierce: true" so ticks are never swallowed by the hurt
+#  cooldown after a hit, and "ignorearmor: true" like Warframe's status damage.
+#  Damage from these skills never procs another status.
+# =====================================================================
+
+# --- Base elements -----------------------------------------------------------
+
+Element_Burn:
+  skills:
+  - aura: { id: Burn, type: debuff, duration: 120, maxstacks: 5, interval: 20, ontick: Element_Burn_Tick, particle: FLAME }
+    target: trigger
+  - sound: { sound: item.firecharge.use, volume: 0.5, pitch: 1.4 }
+    target: origin
+
+Element_Burn_Tick:
+  skills:
+  - damage: { amount: "0.12 * <trigger.aura.burn>", ignorearmor: true, pierce: true }
+    target: trigger
+
+Element_Chill:
+  skills:
+  - aura: { id: Chill, type: debuff, duration: 100, maxstacks: 5, speed: -0.1, particle: SNOWFLAKE }
+    target: trigger
+  # Five stacks: frozen solid for 2 s.
+  - aura: { id: Frozen, type: debuff, duration: 40, refresh: false, speed: -1, particle: ITEM_SNOWBALL }
+    target: trigger
+    if: [ { hasaura: { id: Chill, stacks: ">=5" } } ]
+  - sound: { sound: block.glass.break, pitch: 1.6 }
+    target: origin
+    if: [ { hasaura: { id: Chill, stacks: ">=5" } } ]
+  - removeaura: Chill
+    target: trigger
+    if: [ { hasaura: { id: Chill, stacks: ">=5" } } ]
+
+Element_Shock:
+  skills:
+  - aura: { id: Shock, type: debuff, duration: 15, speed: -1, particle: ELECTRIC_SPARK }
+    target: trigger
+  - chain: { damage: 0.3, jumps: 3, radius: 5, decay: 1, delay: 0, pierce: true, color: "#93c5fd" }
+    target: trigger
+
+Element_Decay:
+  skills:
+  - aura: { id: Decay, type: debuff, duration: 120, maxstacks: 3, healing: -0.25, interval: 20, ontick: Element_Decay_Tick, particle: SQUID_INK }
+    target: trigger
+
+Element_Decay_Tick:
+  skills:
+  - damage: { amount: "0.08 * <trigger.aura.decay>", ignorearmor: true, pierce: true }
+    target: trigger
+
+Element_Smite:
+  skills:
+  - damage: { amount: 0.3, pierce: true }
+    target: trigger
+  - aura: { id: Judged, type: debuff, duration: 100, particle: END_ROD }
+    target: trigger
+  - potion: { type: GLOWING, duration: 100 }
+    target: trigger
+  - sound: { sound: block.amethyst_block.chime, pitch: 1.6 }
+    target: origin
+
+# --- Combined elements -------------------------------------------------------
+
+# Fire + Frost
+Element_Steam:
+  skills:
+  - aura: { id: Scald, type: debuff, duration: 100, maxstacks: 5, interval: 20, ontick: Element_Steam_Tick, particle: CLOUD }
+    target: { nearby: { radius: 3 } }
+  - potion: { type: BLINDNESS, duration: 60 }
+    target: { nearby: { radius: 3 } }
+  - particle: { type: CLOUD, amount: 40, spread: 1.4, speed: 0.03 }
+    target: origin
+  - sound: { sound: block.fire.extinguish, pitch: 1.2 }
+    target: origin
+
+Element_Steam_Tick:
+  skills:
+  - damage: { amount: "0.1 * <trigger.aura.scald>", ignorearmor: true, pierce: true }
+    target: trigger
+
+# Fire + Storm: three charges, then a short fuse.
+Element_Blast:
+  skills:
+  - aura: { id: Blast, type: debuff, duration: 100, maxstacks: 3, particle: SMOKE }
+    target: trigger
+  - aura: { id: Blast_Fuse, type: debuff, duration: 15, refresh: false, onend: Element_Blast_Boom, particle: LAVA }
+    target: trigger
+    if: [ { hasaura: { id: Blast, stacks: ">=3" } } ]
+  - removeaura: Blast
+    target: trigger
+    if: [ { hasaura: { id: Blast, stacks: ">=3" } } ]
+
+Element_Blast_Boom:
+  skills:
+  - damage: { amount: 0.8, pierce: true }
+    target: { nearby: { radius: 3.5 } }
+  - push: { velocity: 0.9, y: 0.4, from: origin }
+    target: { nearby: { radius: 3.5 } }
+  - particle: { type: EXPLOSION, amount: 3, spread: 0.6 }
+    target: origin
+  - sound: { sound: entity.generic.explode, volume: 0.8, pitch: 1.2 }
+    target: origin
+
+# Fire + Shadow
+Element_Blackfire:
+  skills:
+  - aura: { id: Blackfire, type: debuff, duration: 120, maxstacks: 5, healing: -0.2, interval: 20, ontick: Element_Blackfire_Tick, particle: SOUL_FIRE_FLAME }
+    target: trigger
+  - sound: { sound: particle.soul_escape, pitch: 0.8 }
+    target: origin
+
+Element_Blackfire_Tick:
+  skills:
+  - damage: { amount: "0.15 * <trigger.aura.blackfire>", ignorearmor: true, pierce: true }
+    target: trigger
+
+# Fire + Holy: 20% of the hit, up to 100% on a nearly dead target.
+Element_Solar:
+  skills:
+  - damage: { amount: "0.2 + 0.8 * (1 - <target.hppct> / 100)", pierce: true }
+    target: trigger
+  - aura: { id: Sunburn, type: debuff, duration: 80, maxstacks: 3, interval: 20, ontick: Element_Solar_Tick, particle: END_ROD }
+    target: trigger
+  - potion: { type: GLOWING, duration: 80 }
+    target: trigger
+  - sound: { sound: block.beacon.power_select, volume: 0.5, pitch: 1.8 }
+    target: origin
+
+Element_Solar_Tick:
+  skills:
+  - damage: { amount: "0.08 * <trigger.aura.sunburn>", ignorearmor: true, pierce: true }
+    target: trigger
+
+# Frost + Storm: Chill (same as Frost) on everything nearby + an arc.
+Element_Blizzard:
+  skills:
+  - aura: { id: Chill, type: debuff, duration: 100, maxstacks: 5, speed: -0.1, particle: SNOWFLAKE }
+    target: { nearby: { radius: 3 } }
+  - aura: { id: Frozen, type: debuff, duration: 40, refresh: false, speed: -1, particle: ITEM_SNOWBALL }
+    target: { nearby: { radius: 3 } }
+    if: [ { hasaura: { id: Chill, stacks: ">=5" } } ]
+  - removeaura: Chill
+    target: { nearby: { radius: 3 } }
+    if: [ { hasaura: { id: Chill, stacks: ">=5" } } ]
+  - chain: { damage: 0.2, jumps: 3, radius: 5, decay: 1, delay: 0, pierce: true, color: "#bae6fd" }
+    target: trigger
+  - particle: { type: SNOWFLAKE, amount: 40, spread: 1.6, speed: 0.05 }
+    target: origin
+
+# Frost + Shadow
+Element_Corrode:
+  skills:
+  - aura: { id: Corrode, type: debuff, duration: 160, maxstacks: 5, armor: -0.15, particle: WAX_OFF }
+    target: trigger
+  - sound: { sound: block.lava.extinguish, volume: 0.5, pitch: 1.6 }
+    target: origin
+
+# Frost + Holy: five crystals, then they shatter.
+Element_Crystal:
+  skills:
+  - aura: { id: Crystal, type: debuff, duration: 160, maxstacks: 5, particle: END_ROD }
+    target: trigger
+  - aura: { id: Crystal_Shatter, type: debuff, duration: 12, refresh: false, onend: Element_Crystal_Shatter }
+    target: trigger
+    if: [ { hasaura: { id: Crystal, stacks: ">=5" } } ]
+  - removeaura: Crystal
+    target: trigger
+    if: [ { hasaura: { id: Crystal, stacks: ">=5" } } ]
+  - sound: { sound: block.amethyst_block.hit, pitch: 1.4 }
+    target: origin
+
+Element_Crystal_Shatter:
+  skills:
+  - damage: { amount: 3, pierce: true }
+    target: trigger
+  - sphere: { particle: DUST_COLOR_TRANSITION, color: "#c4b5fd", tocolor: "#e0f2fe", size: 1.2, radius: 1.1, points: 50 }
+    target: origin
+  - sound: { sound: block.amethyst_cluster.break, pitch: 0.9 }
+    target: origin
+
+# Storm + Shadow
+Element_Gravity:
+  skills:
+  - push: { velocity: 0.7, mode: toward, from: origin, y: 0.15 }
+    target: { nearby: { radius: 6 } }
+  - aura: { id: Gravity, type: debuff, duration: 40, speed: -0.4, particle: REVERSE_PORTAL }
+    target: trigger
+  - particle: { type: PORTAL, amount: 50, spread: 1.5, speed: 0.6 }
+    target: origin
+  - sound: { sound: block.respawn_anchor.deplete, volume: 0.6, pitch: 1.4 }
+    target: origin
+
+# Storm + Holy
+Element_Zeal:
+  skills:
+  - confuse: { radius: 10, duration: 100 }
+    target: trigger
+  - aura: { id: Zeal, type: debuff, duration: 100, particle: ENCHANTED_HIT }
+    target: trigger
+  - sound: { sound: block.bell.use, volume: 0.5, pitch: 1.6 }
+    target: origin
+
+# Shadow + Holy
+Element_Eclipse:
+  skills:
+  - aura: { id: Eclipse, type: debuff, duration: 200, maxstacks: 10, damage-taken: 0.05, particle: SCULK_SOUL }
+    target: trigger

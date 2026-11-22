@@ -2,7 +2,7 @@
 #  CelestiRift gems - field reference (gems may also be written right here)
 #
 #  Gems live in plugins/CelestiRift/gems/<element>.yml, one theme per file:
-#    gems/fire.yml  frost.yml  holy.yml  shadow.yml  storm.yml  steel.yml  runes.yml
+#    gems/fire.yml  frost.yml  holy.yml  shadow.yml  storm.yml  steel.yml  runes.yml  elements.yml
 #  The skill each gem grants is in skills/gems/<skill>.yml.
 #
 #  Give one with /cr gem <GemId> [player]   ·   socket it with /cr socket
@@ -26,4 +26,6 @@
 #    cooldown  cooldown multiplier        0.85 = -15%
 #    buff      { type: RESISTANCE, duration: 100, level: 1 } given when a skill fires
 #              (socketed in armor: permanent while worn)
+#    element   FIRE, FROST, STORM, SHADOW or HOLY (or any id in elements.yml): weapon hits
+#              deal that element; neighbouring element runes combine (see elements.yml)
 # =====================================================================

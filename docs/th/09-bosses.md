@@ -10,9 +10,13 @@ boss คือมอนที่เลือดเยอะ มีแถบเ�
 ```
 bosses/frost_lord.yml          ตัว boss และของดรอป
 skills/bosses/frost_lord.yml   ท่าของมัน (FrostLord_*)
+bosses/ignareth.yml            Ignareth เทพไฟผู้กลืนดวงดาว
+skills/bosses/ignareth.yml     ท่าของมัน (Ignareth_*)
 ```
 
 ใช้โฟลเดอร์ย่อยและ `.yaml` ได้ `bosses.yml` คือคู่มือ field
+boss ที่มากับ plugin จะถูกคัดลอกเฉพาะตอนติดตั้งใหม่ เซิร์ฟที่มีอยู่แล้วให้คัดลอก
+`bosses/ignareth.yml` และ `skills/bosses/ignareth.yml` จาก jar (หรือ repository) แล้ว `/cr reload`
 
 ```yaml
 # bosses/frost_lord.yml
@@ -49,6 +53,9 @@ FrostLord:
 | `skills.on-damaged` | `{ skill, chance }` |
 | `skills.phases` | `{ below: 50%, skill }` แต่ละอันทำงานครั้งเดียว |
 | `loot` | `xp`, `looting-bonus`, `drops` |
+| `scale` | ขนาดตัว (`2.2` = ยักษ์) ค่าเริ่มต้น 1 |
+| `model` | โมเดล OrionRP ที่ boss สวม เช่น `celestirift:ignareth` (ดู [OrionRP](14-orionrp.md)) |
+| `elements` | ตัวคูณธาตุ `{ FIRE: 0, FROST: 1.75 }` (ดู [ธาตุ](15-elements.md)) |
 
 ## เขียนท่าของ boss
 

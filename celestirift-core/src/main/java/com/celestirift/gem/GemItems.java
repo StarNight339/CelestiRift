@@ -209,6 +209,25 @@ public final class GemItems {
         if (def.isPassive()) {
             lore.add(line(g + "◆ Passive Rune</gradient>"));
             Augment a = def.augment();
+            if (a.hasElement()) {
+                var el = plugin.elements().get(a.element());
+                if (el.isPresent()) {
+                    var e = el.get();
+                    lore.add(stat("Element", e.label()));
+                    if (!e.isCombined()) {
+                        lore.add(stat("Per rune", "<white>+" + Math.round(e.damage() * 100) + "% damage <dark_gray>· <white>"
+                                + Math.round(e.status() * 100) + "% status"));
+                    }
+                    for (String l : wrap(e.description(), 34)) {
+                        lore.add(line("<gray>" + l));
+                    }
+                    if (!e.isCombined()) {
+                        lore.add(line("<dark_gray>Combines with a neighbouring element rune"));
+                    }
+                } else {
+                    lore.add(stat("Element", "<red>" + a.element() + " (unknown)"));
+                }
+            }
             if (a.power() != 1) lore.add(stat("Power", "<green>" + pct(a.power())));
             if (a.range() != 1) lore.add(stat("Range", "<green>" + pct(a.range())));
             if (a.cooldown() != 1) lore.add(stat("Cooldown", "<green>" + pct(a.cooldown())));

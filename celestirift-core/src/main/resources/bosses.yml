@@ -16,6 +16,12 @@
 #    health      max health
 #    damage      (optional) melee attack damage
 #    glowing     true/false
+#    scale       size multiplier, 1 = normal (2.2 = a giant), 0.0625-16
+#    model       OrionRP animated model, e.g. celestirift:ignareth: the boss turns invisible
+#                and wears it. It plays idle, walk, attack and death by itself; skills play
+#                others with "- animate: name". Without OrionRP it keeps its normal look.
+#    elements    { FIRE: 1.5, FROST: 0 }   element damage multipliers (elements.yml);
+#                0 = immune: no bonus damage and no status effects
 #    bossbar     { color: RED|BLUE|GREEN|PINK|PURPLE|WHITE|YELLOW,
 #                  style: PROGRESS|NOTCHED_6|NOTCHED_10|NOTCHED_12|NOTCHED_20,
 #                  radius: 48 }     shown to players within radius blocks

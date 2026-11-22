@@ -209,6 +209,11 @@ public final class SocketGui implements InventoryHolder {
             int cap = plugin.sockets().getSlots(weapon);
             status.add("<gray>Sockets: <white>" + used + "/" + cap);
             status.add(SocketData.isArmor(weapon) ? "<gold>Armour: runes only" : "<gray>Weapon: gems and runes");
+            String elements = plugin.elements().summary(plugin.elements().resolve(weapon));
+            if (!elements.isEmpty()) {
+                status.add("<gray>Elements: " + elements);
+                status.add("<dark_gray>Neighbouring element runes combine");
+            }
         }
         status.add("<dark_gray>Page " + (page + 1) + "/" + pages);
         inventory.setItem(STATUS, ItemBuilder.of(Material.NETHER_STAR).name("<white>Status").loreMini(status).build());
