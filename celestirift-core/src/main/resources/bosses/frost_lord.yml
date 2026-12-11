@@ -10,6 +10,7 @@ FrostLord:
   name: "<gradient:#7dd3fc:#3b82f6><bold>Frost Lord</bold></gradient>"
   health: 400
   damage: 9
+  elements: { FIRE: 1.5, FROST: 0 }   # weak to fire, immune to frost; combos average their parts
   bossbar: { color: BLUE, style: NOTCHED_10, radius: 48 }
   skills:
     on-spawn: [FrostLord_Intro]

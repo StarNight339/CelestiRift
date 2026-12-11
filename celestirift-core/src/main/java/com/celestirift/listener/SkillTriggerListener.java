@@ -97,7 +97,8 @@ public final class SkillTriggerListener implements Listener {
 
     // --- Attack / Damaged --------------------------------------------------
 
-    @EventHandler
+    // ignoreCancelled: a hit that a region/protection plugin cancelled must not cast skills.
+    @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent event) {
         Entity damager = event.getDamager();
         Entity victim = event.getEntity();

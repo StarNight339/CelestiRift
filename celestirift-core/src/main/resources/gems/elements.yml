@@ -1,0 +1,49 @@
+# Element runes (type: PASSIVE + element). Socket them into a weapon: its hits deal the
+# element and can apply its status. Neighbouring element runes combine in socket order
+# (Fire then Frost = Steam). All elements and combinations: elements.yml.
+# Field reference: gems.yml
+
+FireRune:
+  type: PASSIVE
+  element: FIRE
+  tier: 3
+  material: MAGMA_CREAM
+  name: "<gradient:#ff3d00:#ffb300><bold>Rune of Fire</bold></gradient>"
+  lore:
+  - "The edge glows like a forge."
+
+FrostRune:
+  type: PASSIVE
+  element: FROST
+  tier: 3
+  material: PRISMARINE_CRYSTALS
+  name: "<gradient:#38bdf8:#e0f2fe><bold>Rune of Frost</bold></gradient>"
+  lore:
+  - "Rime creeps along the blade."
+
+StormRune:
+  type: PASSIVE
+  element: STORM
+  tier: 3
+  material: LIGHTNING_ROD
+  name: "<gradient:#60a5fa:#e0e7ff><bold>Rune of Storm</bold></gradient>"
+  lore:
+  - "It hums before every strike."
+
+ShadowRune:
+  type: PASSIVE
+  element: SHADOW
+  tier: 3
+  material: INK_SAC
+  name: "<gradient:#7c3aed:#4c1d95><bold>Rune of Shadow</bold></gradient>"
+  lore:
+  - "Wounds it leaves refuse to close."
+
+HolyRune:
+  type: PASSIVE
+  element: HOLY
+  tier: 3
+  material: GLOWSTONE_DUST
+  name: "<gradient:#fde047:#fffbeb><bold>Rune of Light</bold></gradient>"
+  lore:
+  - "The dead fear its gleam."

@@ -138,11 +138,13 @@ public final class ProjectileTrailMechanic implements NoTargetMechanic {
                 double base = hit != null ? damage.get(meta, hit) : 0;
                 if (hit != null && base > 0) {
                     double dmg = base * power * com.celestirift.skill.CombatRules.damageMultiplier(caster, hit);
-                    if (caster instanceof LivingEntity casterLe) {
-                        hit.damage(dmg, casterLe);
-                    } else {
-                        hit.damage(dmg);
-                    }
+                    com.celestirift.skill.CombatRules.skillDamage(hit, false, () -> {
+                        if (caster instanceof LivingEntity casterLe) {
+                            hit.damage(dmg, casterLe);
+                        } else {
+                            hit.damage(dmg);
+                        }
+                    });
                 }
                 if (!onHit.isBlank()) {
                     plugin.skills().cast(onHit, new SkillMetadata(caster, hit, point.clone(), power));

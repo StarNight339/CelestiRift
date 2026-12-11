@@ -36,6 +36,7 @@ Classes, levels, bosses, drops and 3D effects all build on the same skill engine
 | 12 | [Running a server](12-admin-production.md) | reload, debug, dummies, testing, upgrades |
 | 13 | [API](13-api.md) | extending CelestiRift from another plugin |
 | 14 | [OrionRP](14-orionrp.md) | glyphs, custom items, skill actions, sprites, menu backgrounds, HUD |
+| 15 | [Elements](15-elements.md) | Warframe-style elements: runes, combining, statuses, resistances |
 | — | [Attribute reference](reference.md) | every mechanic/targeter/condition attribute (generated) |
 
 ## Five-minute tour

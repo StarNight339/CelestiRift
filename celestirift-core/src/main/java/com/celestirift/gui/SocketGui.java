@@ -9,7 +9,11 @@ import com.celestirift.gem.GemItems;
 import com.celestirift.gem.SkillGem;
 import com.celestirift.gem.SocketData;
 import com.celestirift.gem.SocketType;
+import com.celestirift.integration.Orion;
 import com.celestirift.item.ItemBuilder;
+import com.celestirift.rpg.RpgClass;
+import com.celestirift.trigger.TriggerType;
+import com.celestirift.util.Inventories;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -27,9 +31,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
- * The socket workbench (/cr socket). A 6-row menu:
+ * The socket workbench (/socket). A 6-row menu:
  * <pre>
  *  row 0   tabs: [Skill Gems] [Runes] [Fusion]                    [help]
  *  row 1   [weapon] →  socket 1 … socket 7   (what is in the weapon now)
@@ -66,18 +71,27 @@ public final class SocketGui implements InventoryHolder {
         this.plugin = plugin;
         this.player = player;
         this.inventory = Bukkit.createInventory(this, 54,
-                com.celestirift.integration.Orion.guiTitle("socket", ItemBuilder.mm("<dark_purple><bold>Socket Workbench")));
+                Orion.guiTitle("socket", ItemBuilder.mm("<dark_purple><bold>Socket Workbench")));
+    }
+
+    /**
+     * Open the menu, then take the held weapon into it. The weapon is only taken once the
+     * menu is really open: if another plugin cancels the open, no close event would ever
+     * hand it back.
+     */
+    public void open() {
+        render();
+        player.openInventory(inventory);
+        if (player.getOpenInventory().getTopInventory() != inventory) {
+            return; // the open was cancelled; nothing was taken
+        }
         ItemStack hand = player.getInventory().getItemInMainHand();
         if (isWeaponCandidate(hand)) {
             weapon = hand.clone();
             weaponFromHand = true;
             player.getInventory().setItemInMainHand(null);
+            render();
         }
-    }
-
-    public void open() {
-        render();
-        player.openInventory(inventory);
     }
 
     @Override
@@ -113,7 +127,7 @@ public final class SocketGui implements InventoryHolder {
                 "<gray>2. Pick a tab, click a gem to socket it.",
                 "<gray>3. Shardvoid adds a socket slot.",
                 "<gray>Right-click a socket to remove its gem.",
-                "<gray>Change triggers: hold the weapon, /cr trigger")).build());
+                "<gray>Change triggers: hold the weapon, /socket trigger")).build());
 
         renderWeapon();
         renderList();
@@ -209,6 +223,11 @@ public final class SocketGui implements InventoryHolder {
             int cap = plugin.sockets().getSlots(weapon);
             status.add("<gray>Sockets: <white>" + used + "/" + cap);
             status.add(SocketData.isArmor(weapon) ? "<gold>Armour: runes only" : "<gray>Weapon: gems and runes");
+            String elements = plugin.elements().summary(plugin.elements().resolve(weapon));
+            if (!elements.isEmpty()) {
+                status.add("<gray>Elements: " + elements);
+                status.add("<dark_gray>Neighbouring element runes combine");
+            }
         }
         status.add("<dark_gray>Page " + (page + 1) + "/" + pages);
         inventory.setItem(STATUS, ItemBuilder.of(Material.NETHER_STAR).name("<white>Status").loreMini(status).build());
@@ -258,7 +277,8 @@ public final class SocketGui implements InventoryHolder {
             String name = plugin.gemDefs().get(ing).map(d -> d.name() != null ? d.name() : d.id()).orElse(ing);
             lore.add(ItemBuilder.mm((have ? "<green>✔ " : "<red>✘ ") + "<reset>" + name));
         }
-        lore.add(ItemBuilder.mm(all ? "<green>Click: fuse and socket" : "<dark_gray>Missing ingredients"));
+        lore.add(ItemBuilder.mm(all ? "<green>Click: fuse (socketed if there's room, else to inventory)"
+                : "<dark_gray>Missing ingredients"));
         ItemBuilder.setLore(item, lore);
         if (!all) {
             item.setAmount(1);
@@ -345,7 +365,7 @@ public final class SocketGui implements InventoryHolder {
         if (!takeOne(gemItem)) return;
         plugin.sockets().add(weapon, gem.isPassive()
                 ? SocketData.Socket.passive(gem.augment())
-                : SocketData.Socket.active(gem.trigger(), gem.skill()));
+                : SocketData.Socket.active(gem.trigger(), gem.skill(), gem.id(), gem.tier()));
         success("Socketed " + (gem.isPassive() ? "a rune" : gem.skill()), Sound.BLOCK_ANVIL_USE);
     }
 
@@ -357,16 +377,30 @@ public final class SocketGui implements InventoryHolder {
             }
         }
         SocketData.Socket result = fusionSocket(r);
-        if (result == null || !checkWeaponHasRoom(!result.isActive())) return;
+        if (result == null) return;
         if (!new GemFuseEvent(player, r.id(), r.ingredients(), r.hasResultGem() ? r.resultGem() : r.skill()).callEvent()) {
             return;
         }
         for (String ing : r.ingredients()) {
             takeOneGem(ing);
         }
-        plugin.sockets().add(weapon, result);
         player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 40, 0.6, 0.8, 0.6, 0.08);
-        success("✦ Fused " + r.id() + "!", Sound.BLOCK_BEACON_ACTIVATE);
+        // Socket the result when the weapon can take it; otherwise hand the fused gem over
+        // (no weapon, no free socket, or an active gem on armour) so fusing never dead-ends.
+        if (canSocket(!result.isActive())) {
+            plugin.sockets().add(weapon, result);
+            success("✦ Fused " + r.id() + " and socketed it!", Sound.BLOCK_BEACON_ACTIVATE);
+        } else {
+            give(resultItem(r));
+            success("✦ Fused " + r.id() + " - the gem is in your inventory", Sound.BLOCK_BEACON_ACTIVATE);
+        }
+    }
+
+    /** Whether the selected weapon has a free socket that accepts this kind of gem (no message). */
+    private boolean canSocket(boolean passive) {
+        return weapon != null
+                && (passive || !SocketData.isArmor(weapon))
+                && plugin.sockets().get(weapon).size() < plugin.sockets().getSlots(weapon);
     }
 
     private @Nullable SocketData.Socket fusionSocket(FusionRecipe r) {
@@ -377,13 +411,13 @@ public final class SocketGui implements InventoryHolder {
                 return null;
             }
             return def.isPassive() ? SocketData.Socket.passive(def.augment())
-                    : SocketData.Socket.active(def.trigger(), def.skill());
+                    : SocketData.Socket.active(def.trigger(), def.skill(), def.id(), def.tier());
         }
         if (plugin.skills().getSkill(r.skill()).isEmpty()) {
             fail("Fusion skill '" + r.skill() + "' is missing");
             return null;
         }
-        return SocketData.Socket.active(r.trigger(), r.skill());
+        return SocketData.Socket.active(r.trigger(), r.skill(), "", r.tier());
     }
 
     private void unsocket(int index) {
@@ -434,6 +468,16 @@ public final class SocketGui implements InventoryHolder {
 
     /** The gem item a socket came from (its definition when one matches, else an auto gem). */
     private ItemStack gemFor(SocketData.Socket s) {
+        // Sockets that remember their gem give exactly that gem back (same id and tier).
+        if (s.isActive() && s.tier() > 0) {
+            GemDef d = s.gemId().isEmpty() ? null : plugin.gemDefs().get(s.gemId()).orElse(null);
+            if (d != null && !d.isPassive() && d.skill().equalsIgnoreCase(s.skill())) {
+                return plugin.gems().create(new GemDef(d.id(), d.type(), d.skill(), s.tier(), s.trigger(),
+                        d.augment(), d.material(), d.name(), d.lore(), d.model()));
+            }
+            return plugin.gems().create(s.skill(), s.tier(), s.trigger());
+        }
+        // Older sockets (no origin stored): best guess from the definitions.
         for (String id : plugin.gemDefs().ids()) {
             GemDef d = plugin.gemDefs().get(id).orElse(null);
             if (d == null) continue;
@@ -447,11 +491,11 @@ public final class SocketGui implements InventoryHolder {
         }
         return s.isActive() ? plugin.gems().create(s.skill(), 3, s.trigger())
                 : plugin.gems().create(new GemDef("", SocketType.PASSIVE, "", 3,
-                        com.celestirift.trigger.TriggerType.RIGHT_CLICK, s.augment(), null, null, List.of()));
+                        TriggerType.RIGHT_CLICK, s.augment(), null, null, List.of()));
     }
 
     private int classBonus() {
-        return plugin.profiles().rpgClass(player).map(com.celestirift.rpg.RpgClass::socketBonus).orElse(0);
+        return plugin.profiles().rpgClass(player).map(RpgClass::socketBonus).orElse(0);
     }
 
     private boolean isShard(@Nullable ItemStack it) {
@@ -462,7 +506,7 @@ public final class SocketGui implements InventoryHolder {
         return it != null && !it.getType().isAir() && !plugin.gems().isGem(it) && !plugin.gems().isShardVoid(it);
     }
 
-    private int count(java.util.function.Predicate<ItemStack> test) {
+    private int count(Predicate<ItemStack> test) {
         int n = 0;
         for (ItemStack it : player.getInventory().getStorageContents()) {
             if (it != null && test.test(it)) n += it.getAmount();
@@ -491,7 +535,7 @@ public final class SocketGui implements InventoryHolder {
     }
 
     /** Remove one item matching {@code test} from the storage slots (by index, so it always sticks). */
-    private boolean takeFirst(java.util.function.Predicate<ItemStack> test) {
+    private boolean takeFirst(Predicate<ItemStack> test) {
         var inv = player.getInventory();
         for (int i = 0; i < inv.getStorageContents().length; i++) {
             ItemStack it = inv.getItem(i);
@@ -509,9 +553,7 @@ public final class SocketGui implements InventoryHolder {
     }
 
     private void give(ItemStack item) {
-        for (ItemStack left : player.getInventory().addItem(item).values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), left);
-        }
+        Inventories.giveOrDrop(player, item);
     }
 
     private void success(String msg, Sound sound) {
@@ -538,6 +580,13 @@ public final class SocketGui implements InventoryHolder {
 
     private static ItemStack pane(Material m) {
         return ItemBuilder.of(m).name(Component.text(" ")).build();
+    }
+
+    /** Hand the weapon over to the caller (e.g. into death drops); the menu no longer holds it. */
+    public @Nullable ItemStack releaseWeapon() {
+        ItemStack w = weapon;
+        weapon = null;
+        return w;
     }
 
     /** Give the weapon back when the menu closes (to the hand it came from if free). */

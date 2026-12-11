@@ -62,6 +62,7 @@ public final class CelestiRift extends JavaPlugin {
     private com.celestirift.rpg.boss.BossManager bosses;
     private com.celestirift.devtools.TrainingDummies dummies;
     private com.celestirift.aura.AuraManager auras;
+    private com.celestirift.element.ElementManager elements;
 
     /** Oldest Paper 26.3 build this plugin is compiled against (keep in sync with gradle.properties). */
     private static final int MIN_PAPER_BUILD = 252;
@@ -72,6 +73,7 @@ public final class CelestiRift extends JavaPlugin {
         saveDefaultConfig();
         installDefaultSkills();
         installDefaultGems();
+        installElements();
 
         this.messages = new Messages(this);
         this.skillManager = new SkillManager(this);
@@ -99,6 +101,7 @@ public final class CelestiRift extends JavaPlugin {
         this.summons = new Summons(this);
         this.dummies = new com.celestirift.devtools.TrainingDummies(this);
         this.auras = new com.celestirift.aura.AuraManager(this);
+        this.elements = new com.celestirift.element.ElementManager(this);
         com.celestirift.vfx.DisplayFx.install(this);
         var damageNumbers = new com.celestirift.vfx.DamageNumbers(this);
         com.celestirift.skill.mechanic.impl.HealMechanic.damageNumbers = damageNumbers;
@@ -126,6 +129,7 @@ public final class CelestiRift extends JavaPlugin {
                 bosses,
                 dummies,
                 auras,
+                elements,
                 damageNumbers,
                 new com.celestirift.rpg.RpgListener(this));
         new ManaRegenTask(this).start();
@@ -196,9 +200,9 @@ public final class CelestiRift extends JavaPlugin {
             "skills/gems/fireball.yml", "skills/gems/frost_nova.yml", "skills/gems/heal.yml",
             "skills/gems/smite.yml", "skills/gems/blackfire.yml", "skills/gems/shadow_bolt.yml",
             "skills/gems/chain_lightning.yml", "skills/gems/sword_rain.yml", "skills/gems/starfall.yml",
-            "skills/gems/blizzard.yml", "skills/gems/radiant_blade.yml",
+            "skills/gems/blizzard.yml", "skills/gems/radiant_blade.yml", "skills/elements/statuses.yml",
             "skills/classes/mage.yml", "skills/classes/warrior.yml", "skills/classes/cleric.yml",
-            "skills/bosses/frost_lord.yml",
+            "skills/bosses/frost_lord.yml", "skills/bosses/ignareth.yml",
             "skills/showcase/basics.yml", "skills/showcase/templates.yml", "skills/showcase/targeting.yml",
             "skills/showcase/auras.yml", "skills/showcase/casting.yml", "skills/showcase/particles.yml",
             "skills/showcase/displays.yml");
@@ -206,7 +210,7 @@ public final class CelestiRift extends JavaPlugin {
     /** Bundled default gems, one theme per file (gems.yml itself is the field reference). */
     public static final java.util.List<String> DEFAULT_GEM_FILES = java.util.List.of(
             "gems/fire.yml", "gems/frost.yml", "gems/holy.yml", "gems/shadow.yml",
-            "gems/storm.yml", "gems/steel.yml", "gems/runes.yml", "gems/fusion.yml");
+            "gems/storm.yml", "gems/steel.yml", "gems/runes.yml", "gems/fusion.yml", "gems/elements.yml");
 
     /** Bundled fusion recipes, one per file (fusions.yml itself is the field reference). */
     public static final java.util.List<String> DEFAULT_FUSION_FILES = java.util.List.of(
@@ -227,6 +231,20 @@ public final class CelestiRift extends JavaPlugin {
     }
 
     /**
+     * Elements arrived after the first release: when elements.yml is new, also add the
+     * status skills and element runes, so existing servers get a working set too (their
+     * own skills and gems are left alone). Runs after the fresh-install copies above.
+     */
+    private void installElements() {
+        if (new java.io.File(getDataFolder(), "elements.yml").exists()) {
+            return;
+        }
+        saveIfMissing("elements.yml");
+        saveIfMissing("skills/elements/statuses.yml");
+        saveIfMissing("gems/elements.yml");
+    }
+
+    /**
      * Write the default skills only on a fresh install (no skills/ folder content yet).
      * Existing servers keep their own files: copying the new set next to an older one
      * would define the same skills twice.
@@ -243,7 +261,8 @@ public final class CelestiRift extends JavaPlugin {
             return;
         }
         DEFAULT_SKILL_FILES.forEach(this::saveIfMissing);
-        saveIfMissing("bosses/frost_lord.yml"); // the boss that uses skills/bosses/frost_lord.yml
+        saveIfMissing("bosses/frost_lord.yml"); // the bosses that use skills/bosses/*.yml
+        saveIfMissing("bosses/ignareth.yml");
     }
 
     /** Copy a bundled default file into the data folder unless the user already has one. */
@@ -264,6 +283,7 @@ public final class CelestiRift extends JavaPlugin {
         diagnostics.clear();
         skillManager.reload(diagnostics);
         triggerBindings.reload();
+        elements.reload(diagnostics); // after skills (procs), before gems and bosses (element ids)
         gemManager.reload(diagnostics);
         fusionManager.reload(diagnostics);
         classes.reload(diagnostics);
@@ -280,7 +300,8 @@ public final class CelestiRift extends JavaPlugin {
 
     /** Everything that holds loaded content, for rollback. Order does not matter. */
     private java.util.List<com.celestirift.util.Restorable> contentHolders() {
-        return java.util.List.of(skillManager, triggerBindings, gemManager, fusionManager, classes, bosses, drops);
+        return java.util.List.of(skillManager, triggerBindings, elements, gemManager, fusionManager, classes, bosses,
+                drops);
     }
 
     /**
@@ -374,6 +395,7 @@ public final class CelestiRift extends JavaPlugin {
     public com.celestirift.rpg.boss.BossManager bosses() { return bosses; }
     public com.celestirift.devtools.TrainingDummies dummies() { return dummies; }
     public com.celestirift.aura.AuraManager auras() { return auras; }
+    public com.celestirift.element.ElementManager elements() { return elements; }
     public SkillManager skills() { return skillManager; }
     public CooldownManager cooldowns() { return cooldowns; }
     public SkillItems items() { return skillItems; }

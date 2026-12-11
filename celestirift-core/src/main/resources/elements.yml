@@ -1,0 +1,175 @@
+# =====================================================================
+#  CelestiRift elements - Warframe-style combining
+#
+#  Socket ELEMENT RUNES (gems/elements.yml) into a weapon. Every melee hit, arrow and
+#  trident from it then deals bonus element damage and may apply a STATUS.
+#
+#  Socket order matters. Repeats of a base element merge into its first spot; then
+#  each base element pairs with the next one into their combined element:
+#     Fire, Frost, Storm   ->  Steam + Storm
+#     Fire, Storm, Frost   ->  Blast + Frost
+#     Fire, Fire, Frost    ->  Steam (with both Fire runes' numbers)
+#  A combined element gets the summed damage and status chance of its runes.
+#
+#  <ID>:                    upper case; used by runes (element: FIRE) and bosses
+#    name         MiniMessage name
+#    icon         short symbol (MiniMessage allowed) shown in lore and the action bar
+#    damage       base elements: bonus damage per rune, fraction of the hit (0.25 = +25%)
+#    status       base elements: status chance per rune per hit (0.2 = 20%; over 1 = extra procs)
+#    combine      combined elements: the two base elements that make it
+#    proc         skill cast when the status procs: caster = attacker, @trigger = victim,
+#                 origin = victim, <power> = the hit's damage (so "damage: 0.3" = 30% of it)
+#    aura         the aura id the proc puts on the victim (its stacks are shown)
+#    description  one line for tooltips
+#
+#  The status skills are ordinary skills in skills/elements/statuses.yml - change them,
+#  or add your own element and point "proc" at a new skill.
+# =====================================================================
+
+settings:
+  skill-hits: true           # the held weapon's elements also apply to its skill damage
+  skill-status-scale: 0.5    # ...with half the status chance (an AoE hits many targets)
+  show-status: true          # action bar after a proc: "Zombie │ ✹2 ❄5"
+
+# Element damage multipliers by mob type (or UNDEAD for every undead mob).
+# 0 = immune: no bonus damage and no status. Bosses set their own with "elements:".
+# A combined element without an entry uses the average of its two parts.
+modifiers:
+  UNDEAD: { HOLY: 1.5, SOLAR: 1.5, SHADOW: 0.5 }
+  BLAZE: { FIRE: 0, FROST: 1.5 }
+  MAGMA_CUBE: { FIRE: 0 }
+  STRIDER: { FIRE: 0 }
+  WITHER: { SHADOW: 0, BLACKFIRE: 0.5 }
+  SNOW_GOLEM: { FROST: 0, FIRE: 2 }
+  STRAY: { FROST: 0.5 }
+  WARDEN: { HOLY: 1.5, SHADOW: 0.5 }
+  ENDERMAN: { STORM: 1.5 }
+
+# --- Base elements (one rune each) -------------------------------------------
+
+FIRE:
+  name: "<gradient:#ff3d00:#ffb300>Fire</gradient>"
+  icon: "<#ff6a00>✹"
+  damage: 0.25
+  status: 0.2
+  proc: Element_Burn
+  aura: Burn
+  description: "Burn: damage over time, stacks up to 5."
+
+FROST:
+  name: "<gradient:#38bdf8:#e0f2fe>Frost</gradient>"
+  icon: "<#7dd3fc>❄"
+  damage: 0.25
+  status: 0.2
+  proc: Element_Chill
+  aura: Chill
+  description: "Chill: slows, stacking. At 5 stacks the target freezes solid."
+
+STORM:
+  name: "<gradient:#60a5fa:#e0e7ff>Storm</gradient>"
+  icon: "<#93c5fd>⚡"
+  damage: 0.25
+  status: 0.2
+  proc: Element_Shock
+  aura: Shock
+  description: "Shock: a brief stun and an arc to two nearby enemies."
+
+SHADOW:
+  name: "<gradient:#7c3aed:#4c1d95>Shadow</gradient>"
+  icon: "<#a78bfa>☾"
+  damage: 0.25
+  status: 0.2
+  proc: Element_Decay
+  aura: Decay
+  description: "Decay: withering damage and 25% less healing per stack."
+
+HOLY:
+  name: "<gradient:#fde047:#fffbeb>Holy</gradient>"
+  icon: "<#fde047>☀"
+  damage: 0.25
+  status: 0.2
+  proc: Element_Smite
+  aura: Judged
+  description: "Smite: a burst of light and a glow that shows through walls."
+
+# --- Combined elements (two neighbouring runes) ------------------------------
+
+STEAM:
+  name: "<gradient:#e5e7eb:#94a3b8>Steam</gradient>"
+  icon: "<#e5e7eb>♨"
+  combine: [FIRE, FROST]
+  proc: Element_Steam
+  aura: Scald
+  description: "A blinding cloud that scalds every enemy inside it."
+
+BLAST:
+  name: "<gradient:#f97316:#facc15>Blast</gradient>"
+  icon: "<#fb923c>✸"
+  combine: [FIRE, STORM]
+  proc: Element_Blast
+  aura: Blast
+  description: "Builds a charge; at 3 it explodes, hurting and knocking back nearby enemies."
+
+BLACKFIRE:
+  name: "<gradient:#4c1d95:#a855f7>Blackfire</gradient>"
+  icon: "<#a855f7>☄"
+  combine: [FIRE, SHADOW]
+  proc: Element_Blackfire
+  aura: Blackfire
+  description: "A soul burn that water can't put out. Burning targets barely heal."
+
+SOLAR:
+  name: "<gradient:#facc15:#ff7a1a>Solar</gradient>"
+  icon: "<#facc15>☼"
+  combine: [FIRE, HOLY]
+  proc: Element_Solar
+  aura: Sunburn
+  description: "Searing light: hits harder the lower the target's health."
+
+BLIZZARD:
+  name: "<gradient:#7dd3fc:#3b82f6>Blizzard</gradient>"
+  icon: "<#7dd3fc>❅"
+  combine: [FROST, STORM]
+  proc: Element_Blizzard
+  aura: Chill
+  description: "Chills everything around the target and arcs lightning between them."
+
+CORRODE:
+  name: "<gradient:#84cc16:#365314>Corrode</gradient>"
+  icon: "<#a3e635>☣"
+  combine: [FROST, SHADOW]
+  proc: Element_Corrode
+  aura: Corrode
+  description: "Eats armour: 15% less armour per stack, up to 75%."
+
+CRYSTAL:
+  name: "<gradient:#c4b5fd:#e0f2fe>Crystal</gradient>"
+  icon: "<#c4b5fd>❖"
+  combine: [FROST, HOLY]
+  proc: Element_Crystal
+  aura: Crystal
+  description: "Grows crystals; at 5 they shatter for triple the hit's damage."
+
+GRAVITY:
+  name: "<gradient:#6366f1:#1e1b4b>Gravity</gradient>"
+  icon: "<#818cf8>◎"
+  combine: [STORM, SHADOW]
+  proc: Element_Gravity
+  aura: Gravity
+  description: "Pulls nearby enemies into the target and drags it down."
+
+ZEAL:
+  name: "<gradient:#fef08a:#60a5fa>Zeal</gradient>"
+  icon: "<#fef08a>✧"
+  combine: [STORM, HOLY]
+  proc: Element_Zeal
+  aura: Zeal
+  description: "Confusion: the target turns on the nearest other mob."
+
+ECLIPSE:
+  name: "<gradient:#fde047:#4c1d95>Eclipse</gradient>"
+  icon: "<#fbbf24>◐"
+  combine: [SHADOW, HOLY]
+  proc: Element_Eclipse
+  aura: Eclipse
+  description: "The target takes 5% more damage from everything per stack, up to 50%."

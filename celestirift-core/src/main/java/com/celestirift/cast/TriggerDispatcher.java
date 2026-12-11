@@ -60,12 +60,14 @@ public final class TriggerDispatcher {
         List<Augment> passives = sockets.passives(weapon);
 
         boolean cancel = false;
+        boolean buffed = false;
         for (SocketData.Socket socket : sockets.get(weapon)) {
             if (socket.type() != SocketType.ACTIVE || socket.trigger() != type) {
                 continue;
             }
-            for (Augment p : passives) {
-                p.applyBuff(player);
+            if (!buffed) { // rune buffs once per trigger, not once per matching gem
+                passives.forEach(p -> p.applyBuff(player));
+                buffed = true;
             }
             var result = plugin.casts().cast(player, socket.skill(), trigger, true, augment);
             if (result.accepted() && type.cancellableByDefault()) {

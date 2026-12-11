@@ -139,6 +139,8 @@ public final class SmokeTest {
         checkDummies(world, at, caster);
         checkShapes(at, caster);
         checkAuras(at, caster);
+        checkElements(at, caster);
+        checkTeleportWithPassenger(world, at);
         checkTelegraph(world, at);
         checkVfx(world, at, caster);
         caster.setInvulnerable(true); // after the targeting check: mobs won't target invulnerable entities
@@ -311,6 +313,69 @@ public final class SmokeTest {
 
     private com.celestirift.aura.AuraSpec spec(java.util.Map<String, Object> values) {
         return com.celestirift.aura.AuraSpec.read(com.celestirift.api.skill.ConfigMap.of(values));
+    }
+
+    /** A boss wearing an OrionRP model (a display passenger) must still teleport (Flame Step, Blink). */
+    private void checkTeleportWithPassenger(World world, Location at) {
+        var mob = (LivingEntity) world.spawnEntity(at.clone().add(6, 0, 6), EntityType.ZOMBIE);
+        var display = world.spawnEntity(mob.getLocation(), EntityType.ITEM_DISPLAY);
+        mob.addPassenger(display);
+        var mechanic = new com.celestirift.skill.mechanic.impl.TeleportMechanic(
+                com.celestirift.api.skill.ConfigMap.parse(""));
+        Location dest = at.clone().add(9, 0, 6);
+        mechanic.cast(SkillMetadata.of(mob), dest);
+        boolean moved = mob.getLocation().distanceSquared(dest) < 0.01;
+        boolean kept = mob.getPassengers().contains(display);
+        check("teleport keeps passengers (boss models)", moved && kept, "moved=" + moved + " kept=" + kept);
+        display.remove();
+        mob.remove();
+    }
+
+    /** Elements: socket-order combining, rune storage, boss resistances, Frozen and Burn. */
+    private void checkElements(Location at, LivingEntity caster) {
+        var el = plugin.elements();
+        check("elements loaded", el.ids().size() == 15, el.ids().size() + " elements");
+
+        java.util.function.Function<List<String>, String> ids = runes ->
+                el.resolve(runes).stream().map(r -> r.def().id()).toList().toString();
+        check("Fire, Frost, Storm = Steam + Storm", ids.apply(List.of("FIRE", "FROST", "STORM")).equals("[STEAM, STORM]"),
+                ids.apply(List.of("FIRE", "FROST", "STORM")));
+        check("Fire, Storm, Frost = Blast + Frost", ids.apply(List.of("FIRE", "STORM", "FROST")).equals("[BLAST, FROST]"),
+                ids.apply(List.of("FIRE", "STORM", "FROST")));
+        var merged = el.resolve(List.of("FIRE", "FIRE", "FROST"));
+        check("repeated runes merge before combining", merged.size() == 1 && merged.getFirst().def().id().equals("STEAM")
+                && Math.abs(merged.getFirst().damage() - 0.75) < 1e-9, merged.toString());
+
+        var rune = plugin.gemDefs().get("FireRune").map(plugin.gems()::create).orElse(null);
+        var read = rune == null ? null : plugin.gems().read(rune);
+        check("element rune keeps its element", read != null && "FIRE".equals(read.augment().element()),
+                read == null ? "no FireRune" : read.augment().toString());
+
+        var lordFrost = plugin.bosses().get("FrostLord").map(b -> b.elements().get("FROST")).orElse(null);
+        check("boss elements block loads", lordFrost != null && lordFrost == 0, "FROST=" + lordFrost);
+        var golem = at.getWorld().spawnEntity(at.clone().add(0, 0, 20), EntityType.SNOW_GOLEM);
+        double frost = el.modifier(golem, el.get("FROST").orElseThrow());
+        double steam = el.modifier(golem, el.get("STEAM").orElseThrow()); // FIRE 2 and FROST 0 -> 1
+        check("mob element modifiers (immune / averaged combo)", frost == 0 && Math.abs(steam - 1) < 1e-9,
+                "frost=" + frost + " steam=" + steam);
+        golem.remove();
+
+        var frozen = plugin.dummies().spawn(at.clone().add(0, 0, 14), TrainingDummies.Role.ENEMY, 100, null);
+        for (int i = 0; i < 5; i++) {
+            el.proc(caster, frozen, el.get("FROST").orElseThrow(), 4f);
+        }
+        check("5 Chill stacks freeze", plugin.auras().stacks(frozen, "frozen") == 1
+                        && plugin.auras().stacks(frozen, "chill") == 0,
+                "frozen=" + plugin.auras().stacks(frozen, "frozen") + " chill=" + plugin.auras().stacks(frozen, "chill"));
+        frozen.remove();
+
+        var burning = plugin.dummies().spawn(at.clone().add(0, 0, -14), TrainingDummies.Role.ENEMY, 100, null);
+        el.proc(caster, burning, el.get("FIRE").orElseThrow(), 10f);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            double took = 100 - burning.getHealth();
+            check("Burn ticks 12% of the hit per second (2 ticks)", Math.abs(took - 2.4) < 0.01, "took " + took);
+            burning.remove();
+        }, 45);
     }
 
     /** Auras on enemy dummies: stacking, damage-taken, shields, DoT ticks and expiry. */

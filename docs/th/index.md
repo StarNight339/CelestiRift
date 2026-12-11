@@ -36,6 +36,7 @@ CelestiRift คือระบบ skill, gem และ RPG สำหรับ Pa
 | 12 | [ดูแล server](12-admin-production.md) | reload, debug, หุ่นทดสอบ, การทดสอบ, อัปเดต |
 | 13 | [API](13-api.md) | ต่อยอดจาก plugin อื่น |
 | 14 | [OrionRP](14-orionrp.md) | glyph, ไอเทม custom, action skill, sprite, พื้นหลังเมนู, HUD |
+| 15 | [ธาตุ (Elements)](15-elements.md) | ธาตุแบบ Warframe: rune, การผสม, สถานะ, ค่าต้านทาน |
 | — | [ตาราง attribute](../en/reference.md) | attribute ของทุก mechanic/targeter/condition (สร้างอัตโนมัติ, ภาษาอังกฤษ) |
 
 ## ลองใน 5 นาที

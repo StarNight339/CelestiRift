@@ -24,6 +24,7 @@ public final class PlayerSessionListener implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         plugin.mana().unload(event.getPlayer());
         plugin.profiles().unload(event.getPlayer());
-        // Cooldowns are intentionally kept in memory so relogging can't reset them.
+        // Running cooldowns are kept so relogging can't reset them; finished ones are dropped.
+        plugin.cooldowns().prune(event.getPlayer().getUniqueId());
     }
 }

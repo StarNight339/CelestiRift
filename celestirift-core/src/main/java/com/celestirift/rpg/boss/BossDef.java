@@ -6,11 +6,16 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** A boss from bosses.yml. */
+/**
+ * A boss from bosses.yml. {@code elements}: element id -> damage multiplier (0 = immune);
+ * {@code scale}: size multiplier (1 = normal); {@code model}: OrionRP animated model id the
+ * boss wears (it turns invisible while wearing it), or null.
+ */
 public record BossDef(String id, EntityType type, String name, double health, @Nullable Double damage,
                       @Nullable Bar bar, boolean glowing,
                       List<String> onSpawn, List<Timer> timers, List<Chance> onDamaged,
-                      List<Phase> phases, List<String> onDeath) {
+                      List<Phase> phases, List<String> onDeath, java.util.Map<String, Double> elements,
+                      double scale, @Nullable String model) {
 
     /** Boss bar shown to players within {@code radius} blocks. */
     public record Bar(BossBar.Color color, BossBar.Overlay overlay, double radius) {}

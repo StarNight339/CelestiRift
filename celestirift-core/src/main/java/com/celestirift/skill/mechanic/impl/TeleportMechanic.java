@@ -20,6 +20,8 @@ public final class TeleportMechanic implements TargetedLocationMechanic {
         Location dest = target.clone();
         dest.setYaw(meta.caster().getLocation().getYaw());
         dest.setPitch(meta.caster().getLocation().getPitch());
+        // Passengers (a boss's OrionRP model) come along: Paper 26.3 keeps them by default
+        // (checked by the smoke test).
         meta.caster().teleport(dest);
     }
 }

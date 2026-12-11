@@ -2,11 +2,13 @@ package com.celestirift.listener;
 
 import com.celestirift.CelestiRift;
 import com.celestirift.gui.GemLibraryGui;
+import com.celestirift.util.Inventories;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.ItemStack;
 
 /** Handles the {@link GemLibraryGui}: click a gem to receive one, arrows to page. */
@@ -16,6 +18,13 @@ public final class GemLibraryListener implements Listener {
 
     public GemLibraryListener(CelestiRift plugin) {
         this.plugin = plugin;
+    }
+
+    @EventHandler
+    public void onDrag(InventoryDragEvent event) {
+        if (event.getInventory().getHolder() instanceof GemLibraryGui) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler
@@ -53,9 +62,7 @@ public final class GemLibraryListener implements Listener {
         }
         ItemStack give = clicked.clone();
         give.setAmount(event.isShiftClick() ? Math.min(give.getMaxStackSize(), 16) : 1);
-        for (ItemStack leftover : player.getInventory().addItem(give).values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), leftover);
-        }
+        Inventories.giveOrDrop(player, give);
         player.playSound(player, Sound.ENTITY_ITEM_PICKUP, 0.7f, 1.3f);
     }
 }

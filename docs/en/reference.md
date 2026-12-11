@@ -6,6 +6,14 @@ The **first attribute** of each component is its *shorthand*: `- delay: 20` mean
 
 ## Mechanics
 
+### `animate` — aliases: `animation`
+
+| Attribute | Aliases | Type | Default |
+|---|---|---|---|
+| `name` *(shorthand)* | animation, anim, n | string | `` |
+| `speed` | s | double | `1.0` |
+| `lock` | ticks, duration | int | `20` |
+
 ### `aura` — aliases: `buff`, `status`
 
 | Attribute | Aliases | Type | Default |
@@ -25,6 +33,8 @@ The **first attribute** of each component is its *shorthand*: `- delay: 20` mean
 | `damage-dealt` | dealt | double | `0.0` |
 | `damage-taken` | taken | double | `0.0` |
 | `speed` |  | double | `0.0` |
+| `healing` | healing-received | double | `0.0` |
+| `armor` | armour | double | `0.0` |
 | `shield` |  | number | `0.0` |
 | `particle` |  | string | `` |
 
@@ -59,6 +69,7 @@ The **first attribute** of each component is its *shorthand*: `- delay: 20` mean
 | `delay` |  | int | `3` |
 | `color` | c | string | `#9be7ff` |
 | `onhit` |  | string | `` |
+| `pierce` | ignoreinvulnerability | boolean | `false` |
 
 ### `circle` — aliases: `ring`
 
@@ -75,12 +86,21 @@ The **first attribute** of each component is its *shorthand*: `- delay: 20` mean
 | `points` | n | int | `40` |
 | `plane` |  | string | `xz` |
 
+### `confuse` — aliases: `provoke`
+
+| Attribute | Aliases | Type | Default |
+|---|---|---|---|
+| `radius` *(shorthand)* | r | double | `10.0` |
+| `duration` | d, ticks | int | `100` |
+| `bosses` |  | boolean | `false` |
+
 ### `damage` — aliases: `dmg`
 
 | Attribute | Aliases | Type | Default |
 |---|---|---|---|
 | `amount` *(shorthand)* | a, damage, d | number | `1.0` |
 | `ignorearmor` | ia | boolean | `false` |
+| `pierce` | ignoreinvulnerability | boolean | `false` |
 
 ### `delay` — aliases: `wait`
 
@@ -253,6 +273,7 @@ The **first attribute** of each component is its *shorthand*: `- delay: 20` mean
 | `velocity` *(shorthand)* | v, power | double | `1.0` |
 | `mode` | m | string | `away` |
 | `y` | lift | double | `0.3` |
+| `from` | center | string | `caster` |
 
 ### `removeaura` — aliases: `cleanse`, `dispel`
 

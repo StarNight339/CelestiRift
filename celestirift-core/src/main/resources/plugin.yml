@@ -13,6 +13,8 @@ permissions:
   celestirift.admin:
     description: Full access to CelestiRift admin commands.
     default: op
+    children:
+      celestirift.socket: true
   celestirift.use:
     description: Allows casting skills bound to items.
     default: true
@@ -21,6 +23,9 @@ permissions:
     default: true
   celestirift.profile:
     description: Use /profile to see your level, XP, class and mana.
+    default: true
+  celestirift.socket:
+    description: Use /socket (socket workbench, fusion) and /socket trigger (change gem triggers).
     default: true
   celestirift.profile.others:
     description: Use /profile <player>.

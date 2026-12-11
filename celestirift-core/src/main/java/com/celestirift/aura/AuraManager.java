@@ -23,7 +23,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -190,7 +189,7 @@ public final class AuraManager implements Listener {
     private void end(Entity holder, Instance inst, boolean runEnd) {
         Map<String, Instance> map = auras.get(holder.getUniqueId());
         if (map != null) {
-            map.remove(inst.spec.id());
+            map.remove(inst.spec.id(), inst); // not a newer aura with the same id
             if (map.isEmpty()) {
                 auras.remove(holder.getUniqueId());
             }
@@ -207,32 +206,52 @@ public final class AuraManager implements Listener {
     // ------------------------------------------------------------------ ticking
 
     private void tick() {
-        for (Iterator<Map.Entry<UUID, Map<String, Instance>>> it = auras.entrySet().iterator(); it.hasNext(); ) {
-            var entry = it.next();
-            Entity holder = Bukkit.getEntity(entry.getKey());
-            if (holder == null || !holder.isValid() || holder.isDead()) {
-                it.remove(); // unloaded or gone: drop silently
-                continue;
+        ticking = true;
+        try {
+            // Iterate a copy: ontick skills can kill the holder (its death clears its auras)
+            // or put auras on other entities.
+            for (UUID id : new ArrayList<>(auras.keySet())) {
+                Map<String, Instance> map = auras.get(id);
+                if (map == null) {
+                    continue;
+                }
+                Entity holder = Bukkit.getEntity(id);
+                if (holder == null || !holder.isValid() || holder.isDead()) {
+                    auras.remove(id); // unloaded or gone: drop silently
+                    continue;
+                }
+                for (Instance inst : new ArrayList<>(map.values())) {
+                    if (map.get(inst.spec.id()) != inst) {
+                        continue; // ended by an earlier tick this round
+                    }
+                    inst.age++;
+                    inst.ticksLeft--;
+                    if (inst.spec.interval() > 0 && inst.age % inst.spec.interval() == 0) {
+                        castFromSource(inst.spec.onTick(), inst, holder);
+                    }
+                    if (inst.spec.particle() != null && inst.age % 5 == 0 && holder.isValid()) {
+                        Registries.particle(inst.spec.particle()).ifPresent(p -> spawnParticle(holder, p));
+                    }
+                    if (inst.ticksLeft <= 0 && map.get(inst.spec.id()) == inst) {
+                        pendingEnds.add(new Object[]{holder, inst});
+                    }
+                }
             }
-            for (Instance inst : new ArrayList<>(entry.getValue().values())) {
-                inst.age++;
-                inst.ticksLeft--;
-                if (inst.spec.interval() > 0 && inst.age % inst.spec.interval() == 0) {
-                    castFromSource(inst.spec.onTick(), inst, holder);
-                }
-                if (inst.spec.particle() != null && inst.age % 5 == 0) {
-                    Registries.particle(inst.spec.particle()).ifPresent(p -> spawnParticle(holder, p));
-                }
-                if (inst.ticksLeft <= 0 && entry.getValue().containsKey(inst.spec.id())) {
-                    pendingEnds.add(new Object[]{holder, inst});
-                }
+            // End outside the iteration (onend skills may apply new auras).
+            for (Object[] p : new ArrayList<>(pendingEnds)) {
+                end((Entity) p[0], (Instance) p[1], true);
             }
+        } finally {
+            pendingEnds.clear();
+            ticking = false;
         }
-        // End outside the iteration (onend skills may apply new auras).
-        for (Object[] p : pendingEnds) {
-            end((Entity) p[0], (Instance) p[1], true);
-        }
-        pendingEnds.clear();
+    }
+
+    private boolean ticking;
+
+    /** True while aura ticks and expiries run (their damage is not a weapon hit). */
+    public boolean ticking() {
+        return ticking;
     }
 
     private final List<Object[]> pendingEnds = new ArrayList<>();
@@ -270,19 +289,37 @@ public final class AuraManager implements Listener {
 
     // ------------------------------------------------------------------ modifiers
 
+    /** Per-stack attribute modifiers (speed, armor), transient so they never outlive a restart. */
     private void updateSpeed(LivingEntity holder, Instance inst) {
-        if (inst.spec.speed() == 0) {
+        modify(holder, inst, Attribute.MOVEMENT_SPEED, inst.spec.speed(), "aura_");
+        modify(holder, inst, Attribute.ARMOR, inst.spec.armor(), "aura_armor_");
+    }
+
+    private void modify(LivingEntity holder, Instance inst, Attribute attribute, double perStack, String prefix) {
+        if (perStack == 0) {
             return;
         }
-        var attr = holder.getAttribute(Attribute.MOVEMENT_SPEED);
+        var attr = holder.getAttribute(attribute);
         if (attr == null) {
             return;
         }
-        NamespacedKey key = new NamespacedKey(plugin, "aura_" + inst.spec.id().replaceAll("[^a-z0-9_.-]", "_"));
+        NamespacedKey key = new NamespacedKey(plugin, prefix + inst.spec.id().replaceAll("[^a-z0-9_.-]", "_"));
         attr.removeModifier(key);
         if (inst.stacks > 0) {
-            attr.addTransientModifier(new AttributeModifier(key, inst.spec.speed() * inst.stacks,
+            attr.addTransientModifier(new AttributeModifier(key, Math.max(-1, perStack * inst.stacks),
                     AttributeModifier.Operation.ADD_SCALAR));
+        }
+    }
+
+    /** healing: per-stack change to healing received (-0.25 = 25% less). */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onRegain(org.bukkit.event.entity.EntityRegainHealthEvent event) {
+        double mult = 1;
+        for (Instance i : all(event.getEntity())) {
+            mult += i.spec.healing() * i.stacks;
+        }
+        if (mult != 1) {
+            event.setAmount(event.getAmount() * Math.max(0, mult));
         }
     }
 

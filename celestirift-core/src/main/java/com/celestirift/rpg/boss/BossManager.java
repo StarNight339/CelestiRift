@@ -51,7 +51,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class BossManager implements Listener, com.celestirift.util.Restorable {
 
     private static final List<String> KEYS = List.of("type", "name", "health", "damage", "bossbar", "glowing",
-            "skills", "loot");
+            "skills", "loot", "elements", "scale", "model");
 
     /** A boss's inline {@code loot:} block, turned into a drop table by {@link com.celestirift.rpg.DropManager}. */
     public record Loot(String bossId, ContentFiles.File file, ConfigurationSection section) {}
@@ -67,6 +67,11 @@ public final class BossManager implements Listener, com.celestirift.util.Restora
         final @Nullable BossBar bar;
         final Set<UUID> viewers = new HashSet<>();
         long age;
+        /** The OrionRP model it wears, or null (normal look). */
+        @Nullable Entity model;
+        @Nullable String animState;   // idle / walk while no skill animation plays
+        long animLockUntil;
+        @Nullable Location lastPos;
 
         Active(BossDef def, LivingEntity entity) {
             this.def = def;
@@ -236,9 +241,47 @@ public final class BossManager implements Listener, com.celestirift.util.Restora
         }
         BossDef def = new BossDef(id, type, s.getString("name", id), Math.max(1, s.getDouble("health", 100)),
                 s.contains("damage") ? s.getDouble("damage") : null, bar, s.getBoolean("glowing", false),
-                onSpawn, timers, onDamaged, phases, onDeath);
+                onSpawn, timers, onDamaged, phases, onDeath, elements(file, id, s, diag),
+                Math.max(0.0625, Math.min(16, s.getDouble("scale", 1))), model(file, id, s, diag));
         checkSkills(file, id, def, diag);
         return def;
+    }
+
+    /** {@code model: celestirift:ignareth} - an OrionRP animated model (checked when OrionRP is there). */
+    private @Nullable String model(ContentFiles.File file, String id, ConfigurationSection s, Diagnostics diag) {
+        String model = s.getString("model", "").trim().toLowerCase(Locale.ROOT);
+        if (model.isEmpty()) {
+            return null;
+        }
+        if (!model.contains(":")) {
+            diag.warn(file.path(), file.lines().find(id, "model"), id, "model '" + model
+                    + "' needs a namespace, e.g. celestirift:" + model + " - ignored");
+            return null;
+        }
+        if (com.celestirift.integration.Orion.modelsAvailable() && !com.celestirift.integration.Orion.hasModel(model)) {
+            diag.warn(file.path(), file.lines().find(id, "model"), id, "OrionRP has no model '" + model
+                    + "' (contents/" + model.replace(":", "/models/animated/") + ".bbmodel, then /orp rebuild)"
+                    + " - the boss keeps its normal look until it exists");
+        }
+        return model;
+    }
+
+    /** {@code elements: { FIRE: 1.5, FROST: 0 }} - element damage multipliers (0 = immune). */
+    private Map<String, Double> elements(ContentFiles.File file, String id, ConfigurationSection s, Diagnostics diag) {
+        ConfigurationSection el = s.getConfigurationSection("elements");
+        if (el == null) {
+            return Map.of();
+        }
+        Map<String, Double> out = new java.util.HashMap<>();
+        for (String key : el.getKeys(false)) {
+            String element = key.toUpperCase(Locale.ROOT);
+            if (plugin.elements().get(element).isEmpty()) {
+                diag.warn(file.path(), file.lines().find(id, key + ":"), id, "unknown element '" + key
+                        + "' (see elements.yml)", Suggest.closest(element, plugin.elements().ids()));
+            }
+            out.put(element, Math.max(0, el.getDouble(key)));
+        }
+        return Map.copyOf(out);
     }
 
     private void checkSkills(ContentFiles.File file, String id, BossDef def, Diagnostics diag) {
@@ -332,6 +375,10 @@ public final class BossManager implements Listener, com.celestirift.util.Restora
         if (def.damage() != null && attack != null) {
             attack.setBaseValue(def.damage());
         }
+        var scale = boss.getAttribute(Attribute.SCALE);
+        if (def.scale() != 1 && scale != null) {
+            scale.setBaseValue(def.scale());
+        }
         Active a = attach(boss);
         if (a != null) {
             cast(a, def.onSpawn(), null);
@@ -361,13 +408,114 @@ public final class BossManager implements Listener, com.celestirift.util.Restora
             }
         }
         active.put(entity.getUniqueId(), a);
+        dress(a);
         return a;
+    }
+
+    // ------------------------------------------------------------------ OrionRP models
+
+    /** Ticks a dead boss's model stays to play its "death" animation. */
+    private static final int DEATH_TICKS = 60;
+    /** Ticks the "attack" animation holds off idle/walk after a melee hit. */
+    private static final int ATTACK_TICKS = 12;
+
+    /**
+     * Put on the boss's OrionRP model (or find the one it wore before a restart). While it wears
+     * one, the mob itself is invisible and empty-handed. Without OrionRP or the model it keeps its
+     * normal look.
+     */
+    private void dress(Active a) {
+        String id = a.def.model();
+        Entity worn = id != null && com.celestirift.integration.Orion.hasModel(id)
+                ? com.celestirift.integration.Orion.wearModel(id, a.entity) : null;
+        a.model = worn;
+        if (worn != null) {
+            a.entity.setInvisible(true);
+            a.entity.setGlowing(false); // an outline would show the hidden body
+            var equipment = a.entity.getEquipment();
+            if (equipment != null) {
+                equipment.clear();
+            }
+        } else if (id != null) {
+            a.entity.setInvisible(false);
+            a.entity.setGlowing(a.def.glowing());
+        }
+    }
+
+    /** idle / walk by movement, unless a skill or attack animation is still playing. */
+    private void animateState(Active a) {
+        if (a.model == null || !a.model.isValid()) {
+            return;
+        }
+        a.entity.removePotionEffect(org.bukkit.potion.PotionEffectType.GLOWING); // e.g. Holy runes
+        Location now = a.entity.getLocation();
+        boolean moving = false;
+        if (a.lastPos != null && a.lastPos.getWorld() == now.getWorld()) {
+            double dx = now.getX() - a.lastPos.getX(), dz = now.getZ() - a.lastPos.getZ();
+            moving = dx * dx + dz * dz > 0.0025; // > 0.05 blocks per 4 ticks
+        }
+        a.lastPos = now;
+        if (a.age < a.animLockUntil) {
+            return;
+        }
+        String want = moving ? "walk" : "idle";
+        if (!want.equals(a.animState)) {
+            a.animState = want;
+            com.celestirift.integration.Orion.animate(a.model, want, 1f);
+        }
+    }
+
+    /**
+     * Hold off idle/walk on {@code entity}'s model for {@code ticks} (a skill animation is
+     * playing). Does nothing for entities that are not bosses with a model.
+     */
+    public void lockAnimation(Entity entity, int ticks) {
+        Active a = active.get(entity.getUniqueId());
+        if (a != null && a.model != null) {
+            a.animLockUntil = a.age + Math.max(0, ticks);
+            a.animState = null; // idle/walk restart when the lock ends
+        }
+    }
+
+    /** The boss swings at something: play "attack". */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBossAttack(EntityDamageByEntityEvent event) {
+        Active a = active.get(event.getDamager().getUniqueId());
+        if (a != null && a.model != null && event.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                && com.celestirift.integration.Orion.animate(a.model, "attack", 1f)) {
+            lockAnimation(a.entity, ATTACK_TICKS);
+        }
+    }
+
+    /** On death the model steps off the body, plays "death" where it fell, then goes away. */
+    private void dropModel(Active a, boolean playDeath) {
+        Entity model = a.model;
+        a.model = null;
+        if (model == null || !model.isValid()) {
+            return;
+        }
+        if (!playDeath) {
+            com.celestirift.integration.Orion.removeModel(model);
+            return;
+        }
+        Location feet = a.entity.getLocation();
+        feet.setYaw(a.entity.getBodyYaw());
+        feet.setPitch(0);
+        a.entity.removePassenger(model);
+        model.teleport(feet);
+        com.celestirift.integration.Orion.animate(model, "death", 1f);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (model.isValid()) {
+                com.celestirift.integration.Orion.removeModel(model);
+            }
+        }, DEATH_TICKS);
     }
 
     public int killAll() {
         int n = 0;
         for (Active a : new ArrayList<>(active.values())) {
             hideBar(a);
+            dropModel(a, false);
             a.entity.remove();
             n++;
         }
@@ -392,6 +540,9 @@ public final class BossManager implements Listener, com.celestirift.util.Restora
             }
             if (a.age % 10 == 0) {
                 updateBar(a);
+            }
+            if (a.age % 4 == 0) {
+                animateState(a);
             }
         }
     }
@@ -496,6 +647,7 @@ public final class BossManager implements Listener, com.celestirift.util.Restora
         }
         cast(a, a.def.onDeath(), event.getEntity().getKiller());
         hideBar(a);
+        dropModel(a, true);
     }
 
     @EventHandler

@@ -77,6 +77,10 @@ public final class SkillManager implements com.celestirift.util.Restorable {
         mechanics.register(cfg -> new MeteorMechanic(plugin, cfg), "meteor");
         mechanics.register(cfg -> new GiveItemMechanic(plugin, cfg), "giveitem", "orionitem");
         mechanics.register(cfg -> new ChainMechanic(plugin, cfg), "chain", "chainlightning");
+        mechanics.register(cfg -> new com.celestirift.skill.mechanic.impl.ConfuseMechanic(plugin, cfg),
+                "confuse", "provoke");
+        mechanics.register(cfg -> new com.celestirift.skill.mechanic.impl.AnimateMechanic(plugin, cfg),
+                "animate", "animation");
 
         // VFX shape mechanics
         mechanics.register(CircleMechanic::new, "circle", "ring");

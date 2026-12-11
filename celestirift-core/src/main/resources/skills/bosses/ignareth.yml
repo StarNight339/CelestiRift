@@ -1,0 +1,221 @@
+# yaml-language-server: $schema=../../schema/skills.schema.json
+# =====================================================================
+#  IGNARETH, THE STAR-DEVOURING FLAME - skills used by bosses/ignareth.yml.
+#  A fire god that ate a star. They run AS the boss: @self = the boss,
+#  @target = what it fights, @trigger = attacker / killer.
+#  Every big hit is telegraphed. Read the circles, or burn.
+#
+#  Rhythm: Brand (4 s) · Starfire Volley (5 s) · Solar Flare (8 s)
+#  70%: Constellation (minions) · 40%: Supernova · 15%: Sun Eater (enrage)
+# =====================================================================
+
+# --- Godfire: the god's burn. 1.5 damage per stack per second, -30% healing
+#     per stack. Applied by Brand, Starfire and Supernova (same aura settings).
+
+Ignareth_Godfire_Tick:
+  skills:
+  - damage: { amount: "1.5 * <trigger.aura.godfire>", ignorearmor: true, pierce: true }
+    target: trigger
+
+# --- Intro: a star falls, and the god stands up inside it -------------------
+
+Ignareth_Intro:
+  skills:
+  - animate: { name: spawn, lock: 50 }   # OrionRP model, if it has this animation
+  - message: "<gradient:#fde047:#ff7a1a:#b91c1c><bold>A star falls... and something walks out of the fire.</bold></gradient>"
+    target: { nearby: { radius: 50 } }
+  - meteor: { block: SHROOMLIGHT, scale: 3, height: 26, drift: 4, duration: 24, trail: END_ROD, onland: Ignareth_Landing }
+    target: casterLocation
+  - sound: { sound: entity.wither.spawn, pitch: 0.6 }
+  - sound: { sound: block.beacon.activate, pitch: 0.5 }
+
+Ignareth_Landing:
+  skills:
+  - display: { type: text, text: "<gradient:#fde047:#ff7a1a:#b91c1c><bold>☀ IGNARETH ☀", y: 4, rise: 1, scale: 2, duration: 60 }
+    target: origin
+  - display: { type: text, text: "<gray><italic>the Star-Devouring Flame", y: 3.4, rise: 1, scale: 1.1, duration: 60 }
+    target: origin
+  - star: { particle: DUST_COLOR_TRANSITION, color: "#fde047", tocolor: "#ff3d00", size: 1.6, spikes: 8, radius: 7, innerratio: 0.4, peredge: 10 }
+    target: origin
+  - shockwave: { particle: FLAME, startradius: 0.5, maxradius: 16, speed: 0.7, density: 1.5 }
+    target: origin
+  - helix: { particle: DUST_COLOR_TRANSITION, color: "#ff3d00", tocolor: "#fde047", size: 1.6, radius: 2, height: 6, coils: 3, points: 90, strands: 4 }
+    target: origin
+  - push: { velocity: 1.2, y: 0.5, from: origin }
+    target: { nearby: { radius: 8 } }
+  - skill: Fx_FireBurst
+  - sound: { sound: entity.generic.explode, pitch: 0.5 }
+    target: origin
+  - sound: { sound: entity.ender_dragon.growl, volume: 0.8, pitch: 0.6 }
+    target: origin
+
+# --- Brand: an aimed lance of fire ------------------------------------------
+
+Ignareth_Brand:
+  skills:
+  - animate: { name: brand, lock: 15 }   # OrionRP model, if it has this animation
+  - line: { particle: DUST_COLOR_TRANSITION, color: "#ff3d00", tocolor: "#fde047", size: 1.5, step: 0.25 }
+    target: { target: 24 }
+  - particle: { type: FLAME, amount: 20, spread: 0.4, speed: 0.05 }
+    target: { target: 24 }
+  - damage: 6
+    target: { target: 24 }
+  - aura: { id: Godfire, type: debuff, duration: 80, maxstacks: 3, interval: 20, healing: -0.3, ontick: Ignareth_Godfire_Tick, particle: SOUL_FIRE_FLAME }
+    target: { target: 24 }
+  - sound: { sound: entity.blaze.shoot, pitch: 0.6 }
+
+# --- Starfire Volley: a star falls on up to three players -------------------
+
+Ignareth_StarfireVolley:
+  skills:
+  - animate: { name: starfall, lock: 25 }   # OrionRP model, if it has this animation
+  - telegraph: { skill: Ignareth_Starfire, radius: 3.5, duration: 20, color: "#ffb300" }
+    target: { nearby: { radius: 30, limit: 3, sort: random, players: true } }
+  - sound: { sound: block.beacon.power_select, pitch: 1.4 }
+
+Ignareth_Starfire:
+  skills:
+  - meteor: { block: MAGMA_BLOCK, scale: 1.4, height: 18, drift: 6, duration: 10, trail: END_ROD, onland: Ignareth_Starfire_Impact }
+    target: origin
+
+Ignareth_Starfire_Impact:
+  skills:
+  - damage: 8
+    target: { nearby: { radius: 3.5 } }
+  - skill: Ignareth_Godfire_Area
+  - star: { particle: DUST, color: "#fde047", size: 1.4, spikes: 5, radius: 3.5, innerratio: 0.45, peredge: 8 }
+    target: origin
+  - skill: Fx_FireBurst
+
+Ignareth_Godfire_Area:
+  skills:
+  - aura: { id: Godfire, type: debuff, duration: 80, maxstacks: 3, interval: 20, healing: -0.3, ontick: Ignareth_Godfire_Tick, particle: SOUL_FIRE_FLAME }
+    target: { nearby: { radius: 3.5 } }
+
+# --- Solar Flare: a ring of fire. Close to the god is the only safe place. --
+
+Ignareth_SolarFlare:
+  skills:
+  - animate: { name: flare, lock: 30 }   # OrionRP model, if it has this animation
+  - telegraph: { skill: Ignareth_SolarFlare_Burst, radius: 12, inner: 4, duration: 30, color: "#ff3d00" }
+    target: casterLocation
+  - message: "<gold>Ignareth: <yellow>Kneel before the sun!"
+    target: { nearby: { radius: 30 } }
+  - sound: { sound: entity.blaze.ambient, pitch: 0.5 }
+
+Ignareth_SolarFlare_Burst:
+  skills:
+  - shockwave: { particle: FLAME, startradius: 4, maxradius: 12, speed: 0.9, density: 2 }
+    target: origin
+  - shockwave: { particle: DUST_COLOR_TRANSITION, color: "#fde047", tocolor: "#ff3d00", size: 1.8, startradius: 4, maxradius: 12, speed: 0.8, density: 1.5 }
+    target: origin
+  - damage: 10
+    target: { ring: { inner: 4, outer: 12 } }
+  - push: { velocity: 1.1, y: 0.45 }
+    target: { ring: { inner: 4, outer: 12 } }
+  - sound: { sound: entity.generic.explode, pitch: 0.7 }
+    target: origin
+
+# --- Flame Step: sometimes, when hit, it steps through fire to the attacker -
+
+Ignareth_FlameStep:
+  skills:
+  - animate: { name: attack, lock: 12 }   # OrionRP model, if it has this animation
+  - sphere: { particle: FLAME, radius: 1.5, points: 50 }
+    target: casterLocation
+  - teleport:
+    target: trigger
+  - sphere: { particle: SOUL_FIRE_FLAME, radius: 2, points: 60 }
+    target: casterLocation
+  - damage: 4
+    target: { nearby: { radius: 3 } }
+  - sound: { sound: entity.blaze.hurt, pitch: 0.5 }
+
+# --- 70%: Constellation - the stars answer -----------------------------------
+
+Ignareth_Constellation:
+  skills:
+  - animate: { name: summon, lock: 40 }   # OrionRP model, if it has this animation
+  - message: "<gold>Ignareth: <yellow>Children of the burning sky, <bold>descend!</bold>"
+    target: { nearby: { radius: 50 } }
+  - star: { particle: DUST_COLOR_TRANSITION, color: "#fde047", tocolor: "#ffffff", size: 1.5, spikes: 4, radius: 6, innerratio: 0.3, peredge: 12 }
+    target: casterLocation
+  - star: { particle: END_ROD, spikes: 4, radius: 6, innerratio: 0.3, peredge: 8, rotation: 45 }
+    target: casterLocation
+  - summon: { type: BLAZE, amount: 4, radius: 5, duration: 1200, health: 30, glowing: true, name: "<gradient:#fde047:#ff7a1a>Starborn" }
+    target: casterLocation
+  - sound: { sound: entity.evoker.prepare_summon, pitch: 0.6 }
+
+# --- 40%: Supernova - pulled in, then the star explodes ---------------------
+
+Ignareth_Supernova:
+  skills:
+  - animate: { name: supernova, lock: 70 }   # OrionRP model, if it has this animation
+  - message: "<red><bold>Ignareth's core collapses - RUN!"
+    target: { nearby: { radius: 50 } }
+  - display: { type: text, text: "<red><bold>☀ SUPERNOVA ☀", y: 4, rise: 0.6, scale: 1.8, duration: 60 }
+    target: casterLocation
+  - blackhole: { particle: DUST_COLOR_TRANSITION, color: "#ff3d00", tocolor: "#1a0500", size: 1.5, radius: 9, arms: 5, points: 30, duration: 60, pull: true, pullstrength: 0.2 }
+    target: casterLocation
+  - telegraph: { skill: Ignareth_Supernova_Blast, radius: 9, duration: 60, color: "#ff1a1a" }
+    target: casterLocation
+  - sound: { sound: block.beacon.deactivate, pitch: 0.5 }
+  - sound: { sound: entity.warden.sonic_charge, pitch: 0.7 }
+
+Ignareth_Supernova_Blast:
+  skills:
+  - sphere: { particle: DUST_COLOR_TRANSITION, color: "#ffffff", tocolor: "#ff3d00", size: 2, radius: 8, points: 220 }
+    target: origin
+  - shockwave: { particle: FLAME, startradius: 1, maxradius: 14, speed: 1, density: 2 }
+    target: origin
+  - damage: 18
+    target: { nearby: { radius: 9 } }
+  - push: { velocity: 1.6, y: 0.7 }
+    target: { nearby: { radius: 9 } }
+  - skill: Ignareth_Godfire_Nova
+  - particle: { type: EXPLOSION_EMITTER, amount: 2 }
+    target: origin
+  - sound: { sound: entity.generic.explode, volume: 1.5, pitch: 0.4 }
+    target: origin
+
+Ignareth_Godfire_Nova:
+  skills:
+  - aura: { id: Godfire, type: debuff, duration: 80, maxstacks: 3, stacks: 3, interval: 20, healing: -0.3, ontick: Ignareth_Godfire_Tick, particle: SOUL_FIRE_FLAME }
+    target: { nearby: { radius: 9 } }
+
+# --- 15%: Sun Eater - the god devours its own star -------------------------
+
+Ignareth_SunEater:
+  skills:
+  - animate: { name: enrage, lock: 40 }   # OrionRP model, if it has this animation
+  - message: "<dark_red><bold>THE SUN HUNGERS.</bold> <red>Ignareth devours its own star!"
+    target: { nearby: { radius: 50 } }
+  - display: { type: text, text: "<dark_red><bold>THE SUN HUNGERS", y: 4, rise: 0.8, scale: 1.8, duration: 60 }
+    target: casterLocation
+  - potion: { type: SPEED, duration: 6000, level: 2 }
+  - potion: { type: STRENGTH, duration: 6000, level: 2 }
+  - potion: { type: FIRE_RESISTANCE, duration: 6000 }
+  - aura: { id: SunEater, duration: 6000, damage-dealt: 0.3, particle: FLAME }
+  - tornado: { particle: FLAME, radiustop: 5, height: 8, duration: 100, pull: true, pullstrength: 0.2 }
+    target: casterLocation
+  - helix: { particle: SOUL_FIRE_FLAME, radius: 2.5, height: 7, coils: 4, points: 100, strands: 3 }
+    target: casterLocation
+  - sound: { sound: entity.ender_dragon.growl, pitch: 0.5 }
+  - sound: { sound: entity.ravager.roar, pitch: 0.6 }
+
+# --- Death: a dying star ----------------------------------------------------
+
+Ignareth_DyingStar:
+  skills:
+  - sphere: { particle: DUST_COLOR_TRANSITION, color: "#fde047", tocolor: "#1a0500", size: 2, radius: 4, points: 160 }
+    target: casterLocation
+  - shockwave: { particle: DUST_COLOR_TRANSITION, color: "#ff7a1a", tocolor: "#fde047", size: 1.8, startradius: 0.5, maxradius: 18, speed: 0.8, density: 1.5 }
+    target: casterLocation
+  - star: { particle: END_ROD, spikes: 8, radius: 9, innerratio: 0.35, peredge: 10 }
+    target: casterLocation
+  - particle: { type: EXPLOSION_EMITTER, amount: 1 }
+    target: casterLocation
+  - sound: { sound: entity.wither.death, pitch: 0.6 }
+  - sound: { sound: block.beacon.deactivate, pitch: 0.4 }
+  - message: "<gold>Ignareth: <yellow>Even stars... burn out...<gray> The flame gutters and dies."
+    target: { nearby: { radius: 50 } }

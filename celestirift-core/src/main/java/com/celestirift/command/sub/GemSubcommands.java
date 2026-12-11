@@ -4,6 +4,7 @@ import com.celestirift.CelestiRift;
 import com.celestirift.command.Cmd;
 import com.celestirift.gem.GemDef;
 import com.celestirift.trigger.TriggerType;
+import com.celestirift.util.Inventories;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -99,7 +100,7 @@ public final class GemSubcommands {
             if (target == null) {
                 return Cmd.FAIL;
             }
-            target.getInventory().addItem(plugin.gems().create(def));
+            Inventories.giveOrDrop(target, plugin.gems().create(def));
             return Cmd.ok(sender, "Gave gem '" + def.id() + "' to " + target.getName() + ".");
         }
 
@@ -126,7 +127,7 @@ public final class GemSubcommands {
         if (target == null) {
             return Cmd.FAIL;
         }
-        target.getInventory().addItem(plugin.gems().create(name, tier, trigger));
+        Inventories.giveOrDrop(target, plugin.gems().create(name, tier, trigger));
         return Cmd.ok(sender, "Gave a tier " + tier + " " + name + " gem to " + target.getName() + ".");
     }
 
@@ -152,7 +153,9 @@ public final class GemSubcommands {
         for (ItemStack it : contents) {
             String id = plugin.gems().getId(it);
             if (id != null && !id.isBlank()) {
-                ids.add(id);
+                for (int n = 0; n < it.getAmount(); n++) {
+                    ids.add(id); // one entry per gem, so one stack can cover a recipe's duplicates
+                }
             }
         }
 
@@ -182,8 +185,13 @@ public final class GemSubcommands {
             if (id == null || id.isBlank()) {
                 continue;
             }
-            if (needed.remove(id.toLowerCase(Locale.ROOT))) {
-                it.setAmount(it.getAmount() - 1);
+            String lower = id.toLowerCase(Locale.ROOT);
+            int taken = 0;
+            while (taken < it.getAmount() && needed.remove(lower)) {
+                taken++;
+            }
+            if (taken > 0) {
+                it.setAmount(it.getAmount() - taken);
                 player.getInventory().setItem(i, it.getAmount() > 0 ? it : null);
             }
         }
@@ -191,9 +199,7 @@ public final class GemSubcommands {
         ItemStack fused = (resultDef != null)
                 ? plugin.gems().create(resultDef)
                 : plugin.gems().create(recipe.skill(), recipe.tier(), recipe.trigger());
-        for (ItemStack leftover : player.getInventory().addItem(fused).values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), leftover);
-        }
+        Inventories.giveOrDrop(player, fused);
         player.playSound(player, Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.2f);
         player.sendMessage(Component.text("✦ Fused " + recipe.id() + " → a " + recipe.skill() + " gem!",
                 NamedTextColor.LIGHT_PURPLE));
@@ -218,7 +224,7 @@ public final class GemSubcommands {
         }
         ItemStack item = plugin.gems().createShardVoid();
         item.setAmount(amount);
-        target.getInventory().addItem(item);
+        Inventories.giveOrDrop(target, item);
         return Cmd.ok(Cmd.sender(ctx), "Gave " + amount + " Shardvoid to " + target.getName() + ".");
     }
 

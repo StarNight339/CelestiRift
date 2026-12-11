@@ -83,7 +83,7 @@ public final class GemItems {
         Augment augment = Augment.NONE;
         String augStr = pdc.get(augKey, PersistentDataType.STRING);
         if (augStr != null) {
-            augment = Augment.deserialize(augStr.split(""), 0);
+            augment = Augment.deserialize(augStr.split("\u001F"), 0);
         }
         return new SkillGem(id, type, skill, tier, trigger, augment);
     }
@@ -151,7 +151,7 @@ public final class GemItems {
                 .name("<gradient:#2b0055:#8000ff><bold>Shardvoid</bold></gradient>")
                 .loreMini(List.of(
                         "<gray>Adds a socket slot to a weapon.",
-                        "<dark_gray>Place with a weapon in /cr socket"))
+                        "<dark_gray>Place with a weapon in /socket"))
                 .glint(true)
                 .model(plugin.resourcePack().model("shardvoid"))
                 .build();
@@ -199,7 +199,7 @@ public final class GemItems {
      * ▸ Rare ★★★☆☆
      * flavour lines from gems.yml
      *
-     * Socket into a weapon · /cr socket
+     * Socket into a weapon · /socket
      * </pre>
      */
     private List<Component> buildLore(GemDef def) {
@@ -209,6 +209,25 @@ public final class GemItems {
         if (def.isPassive()) {
             lore.add(line(g + "◆ Passive Rune</gradient>"));
             Augment a = def.augment();
+            if (a.hasElement()) {
+                var el = plugin.elements().get(a.element());
+                if (el.isPresent()) {
+                    var e = el.get();
+                    lore.add(stat("Element", e.label()));
+                    if (!e.isCombined()) {
+                        lore.add(stat("Per rune", "<white>+" + Math.round(e.damage() * 100) + "% damage <dark_gray>· <white>"
+                                + Math.round(e.status() * 100) + "% status"));
+                    }
+                    for (String l : wrap(e.description(), 34)) {
+                        lore.add(line("<gray>" + l));
+                    }
+                    if (!e.isCombined()) {
+                        lore.add(line("<dark_gray>Combines with a neighbouring element rune"));
+                    }
+                } else {
+                    lore.add(stat("Element", "<red>" + a.element() + " (unknown)"));
+                }
+            }
             if (a.power() != 1) lore.add(stat("Power", "<green>" + pct(a.power())));
             if (a.range() != 1) lore.add(stat("Range", "<green>" + pct(a.range())));
             if (a.cooldown() != 1) lore.add(stat("Cooldown", "<green>" + pct(a.cooldown())));
@@ -237,8 +256,8 @@ public final class GemItems {
             }
         }
         lore.add(Component.empty());
-        lore.add(line(def.isPassive() ? "<dark_gray>Socket into a weapon or armor · /cr socket"
-                : "<dark_gray>Socket into a weapon · /cr socket"));
+        lore.add(line(def.isPassive() ? "<dark_gray>Socket into a weapon or armor · /socket"
+                : "<dark_gray>Socket into a weapon · /socket"));
         return lore;
     }
 

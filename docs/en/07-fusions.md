@@ -8,7 +8,9 @@ A fusion consumes two or more gems and sockets a stronger one into the weapon.
 
 `/cr socket` → **Fusion** tab. Every recipe is listed with ✔ (you have it) or ✘ (missing)
 for each ingredient. Click a recipe you can make: one of each ingredient is taken from your
-inventory and the result is socketed into the weapon.
+inventory and the result is socketed into the weapon. If there is no weapon selected, no free
+socket, or the result is an active gem and the item is armour, the fused gem goes into your
+inventory instead.
 
 `/cr fuse` is the command version. It fuses gems in your inventory into a result **gem item**
 instead of socketing it.

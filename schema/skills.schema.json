@@ -156,6 +156,236 @@
         }
       }
     },
+    "mechanic.animate": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default:  · aliases: animation, anim, n"
+            },
+            "speed": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 1.0,
+              "description": "default: 1.0 · aliases: s"
+            },
+            "lock": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 20,
+              "description": "default: 20 · aliases: ticks, duration"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "string"
+          ],
+          "default": "",
+          "description": "Shorthand for name."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Mechanic animate (aliases: animation)\nAttributes:\n • name (string, default )\n • speed (double, default 1.0)\n • lock (int, default 20)"
+    },
+    "mechanic.aura": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "aura",
+              "description": "default: aura · aliases: name"
+            },
+            "type": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "buff",
+              "description": "default: buff"
+            },
+            "duration": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 100.0,
+              "description": "default: 100.0 · aliases: d, ticks"
+            },
+            "stacks": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 1,
+              "description": "default: 1 · aliases: add"
+            },
+            "maxstacks": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 1,
+              "description": "default: 1 · aliases: max"
+            },
+            "refresh": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": true,
+              "description": "default: true"
+            },
+            "interval": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 20,
+              "description": "default: 20 · aliases: every"
+            },
+            "ontick": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default: "
+            },
+            "onhit": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default: "
+            },
+            "ondamaged": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default: "
+            },
+            "onend": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default:  · aliases: onexpire"
+            },
+            "onhit-consume": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 0,
+              "description": "default: 0 · aliases: consume"
+            },
+            "damage-dealt": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0 · aliases: dealt"
+            },
+            "damage-taken": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0 · aliases: taken"
+            },
+            "speed": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0"
+            },
+            "healing": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0 · aliases: healing-received"
+            },
+            "armor": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0 · aliases: armour"
+            },
+            "shield": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0"
+            },
+            "particle": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default: "
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "string"
+          ],
+          "default": "aura",
+          "description": "Shorthand for id."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Mechanic aura (aliases: buff, status)\nAttributes:\n • id (string, default aura)\n • type (string, default buff)\n • duration (number, default 100.0)\n • stacks (int, default 1)\n • maxstacks (int, default 1)\n • refresh (boolean, default true)\n • interval (int, default 20)\n • ontick (string, default )\n • onhit (string, default )\n • ondamaged (string, default )\n • onend (string, default )\n • onhit-consume (int, default 0)\n • damage-dealt (double, default 0.0)\n • damage-taken (double, default 0.0)\n • speed (double, default 0.0)\n • healing (double, default 0.0)\n • armor (double, default 0.0)\n • shield (number, default 0.0)\n • particle (string, default )"
+    },
     "mechanic.blackhole": {
       "anyOf": [
         {
@@ -303,6 +533,97 @@
       ],
       "description": "Mechanic blackhole (aliases: vortex)\nAttributes:\n • particle (string, default FLAME)\n • count (int, default 1)\n • offset (double, default 0.0)\n • speed (double, default 0.0)\n • size (double, default 1.0)\n • color (string, default #ffffff)\n • tocolor (string, default #ffffff)\n • radius (double, default 4.0)\n • arms (int, default 3)\n • points (int, default 24)\n • duration (int, default 40)\n • rotationspeed (double, default 0.35)\n • tightness (double, default 6.0)\n • pull (boolean, default true)\n • pullstrength (double, default 0.5)"
     },
+    "mechanic.chain": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "damage": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 4.0,
+              "description": "default: 4.0 · aliases: dmg, amount"
+            },
+            "jumps": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 4,
+              "description": "default: 4 · aliases: targets, bounces"
+            },
+            "radius": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 6.0,
+              "description": "default: 6.0 · aliases: r, range"
+            },
+            "decay": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.8,
+              "description": "default: 0.8"
+            },
+            "delay": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 3,
+              "description": "default: 3"
+            },
+            "color": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "#9be7ff",
+              "description": "default: #9be7ff · aliases: c"
+            },
+            "onhit": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default: "
+            },
+            "pierce": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false · aliases: ignoreinvulnerability"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "number",
+            "string"
+          ],
+          "default": 4.0,
+          "description": "Shorthand for damage."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Mechanic chain (aliases: chainlightning)\nAttributes:\n • damage (number, default 4.0)\n • jumps (int, default 4)\n • radius (double, default 6.0)\n • decay (double, default 0.8)\n • delay (int, default 3)\n • color (string, default #9be7ff)\n • onhit (string, default )\n • pierce (boolean, default false)"
+    },
     "mechanic.circle": {
       "anyOf": [
         {
@@ -410,6 +731,57 @@
       ],
       "description": "Mechanic circle (aliases: ring)\nAttributes:\n • particle (string, default FLAME)\n • count (int, default 1)\n • offset (double, default 0.0)\n • speed (double, default 0.0)\n • size (double, default 1.0)\n • color (string, default #ffffff)\n • tocolor (string, default #ffffff)\n • radius (double, default 2.0)\n • points (int, default 40)\n • plane (string, default xz)"
     },
+    "mechanic.confuse": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 10.0,
+              "description": "default: 10.0 · aliases: r"
+            },
+            "duration": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 100,
+              "description": "default: 100 · aliases: d, ticks"
+            },
+            "bosses": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "number",
+            "string"
+          ],
+          "default": 10.0,
+          "description": "Shorthand for radius."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Mechanic confuse (aliases: provoke)\nAttributes:\n • radius (double, default 10.0)\n • duration (int, default 100)\n • bosses (boolean, default false)"
+    },
     "mechanic.damage": {
       "anyOf": [
         {
@@ -431,6 +803,14 @@
               "default": false,
               "description": "default: false · aliases: ia"
             },
+            "pierce": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false · aliases: ignoreinvulnerability"
+            },
             "chance": {
               "type": "number",
               "minimum": 0.0,
@@ -451,7 +831,7 @@
           "type": "null"
         }
       ],
-      "description": "Mechanic damage (aliases: dmg)\nAttributes:\n • amount (double, default 1.0)\n • ignorearmor (boolean, default false)"
+      "description": "Mechanic damage (aliases: dmg)\nAttributes:\n • amount (number, default 1.0)\n • ignorearmor (boolean, default false)\n • pierce (boolean, default false)"
     },
     "mechanic.delay": {
       "anyOf": [
@@ -487,6 +867,177 @@
         }
       ],
       "description": "Mechanic delay (aliases: wait)\nAttributes:\n • ticks (int, default 20)"
+    },
+    "mechanic.display": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "block",
+              "description": "default: block · aliases: t"
+            },
+            "frames": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default:  · aliases: glyph, glyphs, sprite"
+            },
+            "frametime": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 2,
+              "description": "default: 2 · aliases: frame"
+            },
+            "material": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default:  · aliases: m, block, item"
+            },
+            "model": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default: "
+            },
+            "text": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default: "
+            },
+            "scale": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 1.0,
+              "description": "default: 1.0 · aliases: size"
+            },
+            "endscale": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": NaN,
+              "description": "default: NaN · aliases: grow"
+            },
+            "rise": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0"
+            },
+            "spin": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0"
+            },
+            "tilt": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0 · aliases: pitch"
+            },
+            "y": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0 · aliases: offsety"
+            },
+            "duration": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 40,
+              "description": "default: 40 · aliases: d, ticks"
+            },
+            "follow": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false"
+            },
+            "glow": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false"
+            },
+            "glowcolor": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default: "
+            },
+            "billboard": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "fixed",
+              "description": "default: fixed · aliases: face"
+            },
+            "onend": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default: "
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "string"
+          ],
+          "default": "block",
+          "description": "Shorthand for type."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Mechanic display (aliases: model, hologram)\nAttributes:\n • type (string, default block)\n • frames (string, default )\n • frametime (int, default 2)\n • material (string, default )\n • model (string, default )\n • text (string, default )\n • scale (double, default 1.0)\n • endscale (double, default NaN)\n • rise (double, default 0.0)\n • spin (double, default 0.0)\n • tilt (double, default 0.0)\n • y (double, default 0.0)\n • duration (int, default 40)\n • follow (boolean, default false)\n • glow (boolean, default false)\n • glowcolor (string, default )\n • billboard (string, default fixed)\n • onend (string, default )"
     },
     "mechanic.fly": {
       "anyOf": [
@@ -547,6 +1098,49 @@
       ],
       "description": "Mechanic fly (aliases: flight)\nAttributes:\n • duration (int, default 200)\n • speed (double, default 0.1)\n • launch (double, default 0.0)\n • safeland (boolean, default true)"
     },
+    "mechanic.giveitem": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default:  · aliases: i, id"
+            },
+            "amount": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 1,
+              "description": "default: 1 · aliases: a"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "string"
+          ],
+          "default": "",
+          "description": "Shorthand for item."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Mechanic giveitem (aliases: orionitem)\nAttributes:\n • item (string, default )\n • amount (int, default 1)"
+    },
     "mechanic.heal": {
       "anyOf": [
         {
@@ -580,7 +1174,7 @@
           "type": "null"
         }
       ],
-      "description": "Mechanic heal\nAttributes:\n • amount (double, default 1.0)"
+      "description": "Mechanic heal\nAttributes:\n • amount (number, default 1.0)"
     },
     "mechanic.helix": {
       "anyOf": [
@@ -712,11 +1306,11 @@
           "properties": {
             "ticks": {
               "type": [
-                "integer",
+                "number",
                 "string"
               ],
-              "default": 40,
-              "description": "default: 40 · aliases: duration, d"
+              "default": 40.0,
+              "description": "default: 40.0 · aliases: duration, d"
             },
             "chance": {
               "type": "number",
@@ -728,17 +1322,17 @@
         },
         {
           "type": [
-            "integer",
+            "number",
             "string"
           ],
-          "default": 40,
+          "default": 40.0,
           "description": "Shorthand for ticks."
         },
         {
           "type": "null"
         }
       ],
-      "description": "Mechanic ignite (aliases: burn)\nAttributes:\n • ticks (int, default 40)"
+      "description": "Mechanic ignite (aliases: burn)\nAttributes:\n • ticks (number, default 40.0)"
     },
     "mechanic.leap": {
       "anyOf": [
@@ -944,6 +1538,89 @@
       ],
       "description": "Mechanic message (aliases: msg)\nAttributes:\n • msg (string, default )"
     },
+    "mechanic.meteor": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "onland": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default:  · aliases: skill, s"
+            },
+            "block": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "MAGMA_BLOCK",
+              "description": "default: MAGMA_BLOCK · aliases: material, m"
+            },
+            "height": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 18.0,
+              "description": "default: 18.0 · aliases: h"
+            },
+            "drift": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 6.0,
+              "description": "default: 6.0 · aliases: angle"
+            },
+            "duration": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 20,
+              "description": "default: 20 · aliases: d, ticks"
+            },
+            "scale": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 1.6,
+              "description": "default: 1.6 · aliases: size"
+            },
+            "trail": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "FLAME",
+              "description": "default: FLAME · aliases: particle"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "string"
+          ],
+          "default": "",
+          "description": "Shorthand for onland."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Mechanic meteor\nAttributes:\n • onland (string, default )\n • block (string, default MAGMA_BLOCK)\n • height (double, default 18.0)\n • drift (double, default 6.0)\n • duration (int, default 20)\n • scale (double, default 1.6)\n • trail (string, default FLAME)"
+    },
     "mechanic.particle": {
       "anyOf": [
         {
@@ -1018,19 +1695,19 @@
             },
             "duration": {
               "type": [
-                "integer",
+                "number",
                 "string"
               ],
-              "default": 100,
-              "description": "default: 100 · aliases: d, ticks"
+              "default": 100.0,
+              "description": "default: 100.0 · aliases: d, ticks"
             },
             "level": {
               "type": [
-                "integer",
+                "number",
                 "string"
               ],
-              "default": 1,
-              "description": "default: 1 · aliases: lvl, l"
+              "default": 1.0,
+              "description": "default: 1.0 · aliases: lvl, l"
             },
             "chance": {
               "type": "number",
@@ -1052,7 +1729,7 @@
           "type": "null"
         }
       ],
-      "description": "Mechanic potion (aliases: effect)\nAttributes:\n • type (string, default SPEED)\n • duration (int, default 100)\n • level (int, default 1)"
+      "description": "Mechanic potion (aliases: effect)\nAttributes:\n • type (string, default SPEED)\n • duration (number, default 100.0)\n • level (number, default 1.0)"
     },
     "mechanic.projectile": {
       "anyOf": [
@@ -1258,7 +1935,7 @@
           "type": "null"
         }
       ],
-      "description": "Mechanic projectiletrail (aliases: trail)\nAttributes:\n • particle (string, default FLAME)\n • count (int, default 1)\n • offset (double, default 0.0)\n • speed (double, default 0.0)\n • size (double, default 1.0)\n • color (string, default #ffffff)\n • tocolor (string, default #ffffff)\n • maxdistance (double, default 30.0)\n • substeps (int, default 4)\n • shape (string, default none)\n • shaperadius (double, default 0.5)\n • shapepoints (int, default 8)\n • coilspeed (double, default 1.2)\n • hitradius (double, default 1.0)\n • damage (double, default 0.0)\n • onhit (string, default )\n • stoponblock (boolean, default true)"
+      "description": "Mechanic projectiletrail (aliases: trail)\nAttributes:\n • particle (string, default FLAME)\n • count (int, default 1)\n • offset (double, default 0.0)\n • speed (double, default 0.0)\n • size (double, default 1.0)\n • color (string, default #ffffff)\n • tocolor (string, default #ffffff)\n • maxdistance (double, default 30.0)\n • substeps (int, default 4)\n • shape (string, default none)\n • shaperadius (double, default 0.5)\n • shapepoints (int, default 8)\n • coilspeed (double, default 1.2)\n • hitradius (double, default 1.0)\n • damage (number, default 0.0)\n • onhit (string, default )\n • stoponblock (boolean, default true)"
     },
     "mechanic.push": {
       "anyOf": [
@@ -1289,6 +1966,14 @@
               "default": 0.3,
               "description": "default: 0.3 · aliases: lift"
             },
+            "from": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "caster",
+              "description": "default: caster · aliases: center"
+            },
             "chance": {
               "type": "number",
               "minimum": 0.0,
@@ -1309,7 +1994,66 @@
           "type": "null"
         }
       ],
-      "description": "Mechanic push (aliases: knockback, velocity)\nAttributes:\n • velocity (double, default 1.0)\n • mode (string, default away)\n • y (double, default 0.3)"
+      "description": "Mechanic push (aliases: knockback, velocity)\nAttributes:\n • velocity (double, default 1.0)\n • mode (string, default away)\n • y (double, default 0.3)\n • from (string, default caster)"
+    },
+    "mechanic.removeaura": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "all",
+              "description": "default: all · aliases: name"
+            },
+            "type": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "any",
+              "description": "default: any"
+            },
+            "stacks": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 0,
+              "description": "default: 0"
+            },
+            "runend": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "string"
+          ],
+          "default": "all",
+          "description": "Shorthand for id."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Mechanic removeaura (aliases: cleanse, dispel)\nAttributes:\n • id (string, default all)\n • type (string, default any)\n • stacks (int, default 0)\n • runend (boolean, default false)"
     },
     "mechanic.shockwave": {
       "anyOf": [
@@ -2063,6 +2807,73 @@
       ],
       "description": "Mechanic summon (aliases: spawn, minion)\nAttributes:\n • type (string, default ZOMBIE)\n • amount (int, default 1)\n • radius (double, default 1.5)\n • duration (int, default 0)\n • health (double, default 0.0)\n • name (string, default )\n • baby (boolean, default false)\n • glowing (boolean, default false)\n • silent (boolean, default false)\n • target (boolean, default true)\n • onsummon (string, default )"
     },
+    "mechanic.telegraph": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "skill": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default:  · aliases: s, then"
+            },
+            "radius": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 4.0,
+              "description": "default: 4.0 · aliases: r"
+            },
+            "inner": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 0.0,
+              "description": "default: 0.0"
+            },
+            "duration": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 30,
+              "description": "default: 30 · aliases: d, ticks"
+            },
+            "color": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "#ff3030",
+              "description": "default: #ff3030 · aliases: c"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "string"
+          ],
+          "default": "",
+          "description": "Shorthand for skill."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Mechanic telegraph (aliases: warning)\nAttributes:\n • skill (string, default )\n • radius (double, default 4.0)\n • inner (double, default 0.0)\n • duration (int, default 30)\n • color (string, default #ff3030)"
+    },
     "mechanic.teleport": {
       "anyOf": [
         {
@@ -2281,17 +3092,44 @@
               "type": "string",
               "description": "Optional trigger tag."
             },
+            "animate": {
+              "$ref": "#/definitions/mechanic.animate"
+            },
+            "animation": {
+              "$ref": "#/definitions/mechanic.animate"
+            },
+            "aura": {
+              "$ref": "#/definitions/mechanic.aura"
+            },
+            "buff": {
+              "$ref": "#/definitions/mechanic.aura"
+            },
+            "status": {
+              "$ref": "#/definitions/mechanic.aura"
+            },
             "blackhole": {
               "$ref": "#/definitions/mechanic.blackhole"
             },
             "vortex": {
               "$ref": "#/definitions/mechanic.blackhole"
             },
+            "chain": {
+              "$ref": "#/definitions/mechanic.chain"
+            },
+            "chainlightning": {
+              "$ref": "#/definitions/mechanic.chain"
+            },
             "circle": {
               "$ref": "#/definitions/mechanic.circle"
             },
             "ring": {
               "$ref": "#/definitions/mechanic.circle"
+            },
+            "confuse": {
+              "$ref": "#/definitions/mechanic.confuse"
+            },
+            "provoke": {
+              "$ref": "#/definitions/mechanic.confuse"
             },
             "damage": {
               "$ref": "#/definitions/mechanic.damage"
@@ -2305,11 +3143,26 @@
             "wait": {
               "$ref": "#/definitions/mechanic.delay"
             },
+            "display": {
+              "$ref": "#/definitions/mechanic.display"
+            },
+            "model": {
+              "$ref": "#/definitions/mechanic.display"
+            },
+            "hologram": {
+              "$ref": "#/definitions/mechanic.display"
+            },
             "fly": {
               "$ref": "#/definitions/mechanic.fly"
             },
             "flight": {
               "$ref": "#/definitions/mechanic.fly"
+            },
+            "giveitem": {
+              "$ref": "#/definitions/mechanic.giveitem"
+            },
+            "orionitem": {
+              "$ref": "#/definitions/mechanic.giveitem"
             },
             "heal": {
               "$ref": "#/definitions/mechanic.heal"
@@ -2347,6 +3200,9 @@
             "msg": {
               "$ref": "#/definitions/mechanic.message"
             },
+            "meteor": {
+              "$ref": "#/definitions/mechanic.meteor"
+            },
             "particle": {
               "$ref": "#/definitions/mechanic.particle"
             },
@@ -2379,6 +3235,15 @@
             },
             "velocity": {
               "$ref": "#/definitions/mechanic.push"
+            },
+            "removeaura": {
+              "$ref": "#/definitions/mechanic.removeaura"
+            },
+            "cleanse": {
+              "$ref": "#/definitions/mechanic.removeaura"
+            },
+            "dispel": {
+              "$ref": "#/definitions/mechanic.removeaura"
             },
             "shockwave": {
               "$ref": "#/definitions/mechanic.shockwave"
@@ -2428,6 +3293,12 @@
             "minion": {
               "$ref": "#/definitions/mechanic.summon"
             },
+            "telegraph": {
+              "$ref": "#/definitions/mechanic.telegraph"
+            },
+            "warning": {
+              "$ref": "#/definitions/mechanic.telegraph"
+            },
             "teleport": {
               "$ref": "#/definitions/mechanic.teleport"
             },
@@ -2463,6 +3334,172 @@
       ],
       "description": "casterlocation (aliases: cl)"
     },
+    "targeter.cone": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "range": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 5.0,
+              "description": "default: 5.0 · aliases: r, length"
+            },
+            "angle": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 90.0,
+              "description": "default: 90.0 · aliases: a"
+            },
+            "filter": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "enemies",
+              "description": "default: enemies · aliases: f"
+            },
+            "limit": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 0,
+              "description": "default: 0 · aliases: max"
+            },
+            "sort": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "none",
+              "description": "default: none"
+            },
+            "ignorecaster": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": true,
+              "description": "default: true · aliases: ic"
+            },
+            "players": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false · aliases: playersonly"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "number",
+            "string"
+          ],
+          "default": 5.0,
+          "description": "Shorthand for range."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "cone\nAttributes:\n • range (double, default 5.0)\n • angle (double, default 90.0)\n • filter (string, default enemies)\n • limit (int, default 0)\n • sort (string, default none)\n • ignorecaster (boolean, default true)\n • players (boolean, default false)"
+    },
+    "targeter.line": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "length": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 12.0,
+              "description": "default: 12.0 · aliases: l, range"
+            },
+            "width": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 1.0,
+              "description": "default: 1.0 · aliases: w"
+            },
+            "filter": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "enemies",
+              "description": "default: enemies · aliases: f"
+            },
+            "limit": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 0,
+              "description": "default: 0 · aliases: max"
+            },
+            "sort": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "none",
+              "description": "default: none"
+            },
+            "ignorecaster": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": true,
+              "description": "default: true · aliases: ic"
+            },
+            "players": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false · aliases: playersonly"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "number",
+            "string"
+          ],
+          "default": 12.0,
+          "description": "Shorthand for length."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "line (aliases: ray, strip)\nAttributes:\n • length (double, default 12.0)\n • width (double, default 1.0)\n • filter (string, default enemies)\n • limit (int, default 0)\n • sort (string, default none)\n • ignorecaster (boolean, default true)\n • players (boolean, default false)"
+    },
     "targeter.nearbyentities": {
       "anyOf": [
         {
@@ -2476,13 +3513,29 @@
               "default": 5.0,
               "description": "default: 5.0 · aliases: r"
             },
-            "players": {
+            "filter": {
               "type": [
-                "boolean",
+                "string",
                 "string"
               ],
-              "default": false,
-              "description": "default: false · aliases: playersonly"
+              "default": "enemies",
+              "description": "default: enemies · aliases: f"
+            },
+            "limit": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 0,
+              "description": "default: 0 · aliases: max"
+            },
+            "sort": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "none",
+              "description": "default: none"
             },
             "ignorecaster": {
               "type": [
@@ -2491,6 +3544,14 @@
               ],
               "default": true,
               "description": "default: true · aliases: ic"
+            },
+            "players": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false · aliases: playersonly"
             },
             "chance": {
               "type": "number",
@@ -2512,7 +3573,7 @@
           "type": "null"
         }
       ],
-      "description": "nearbyentities (aliases: nearby, eir, entitiesinradius)\nAttributes:\n • radius (double, default 5.0)\n • players (boolean, default false)\n • ignorecaster (boolean, default true)"
+      "description": "nearbyentities (aliases: nearby, eir, entitiesinradius)\nAttributes:\n • radius (double, default 5.0)\n • filter (string, default enemies)\n • limit (int, default 0)\n • sort (string, default none)\n • ignorecaster (boolean, default true)\n • players (boolean, default false)"
     },
     "targeter.origin": {
       "anyOf": [
@@ -2532,6 +3593,89 @@
         }
       ],
       "description": "origin (aliases: o)"
+    },
+    "targeter.ring": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "inner": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 3.0,
+              "description": "default: 3.0 · aliases: min"
+            },
+            "outer": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "default": 6.0,
+              "description": "default: 6.0 · aliases: max, radius, r"
+            },
+            "filter": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "enemies",
+              "description": "default: enemies · aliases: f"
+            },
+            "limit": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 0,
+              "description": "default: 0 · aliases: max"
+            },
+            "sort": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "none",
+              "description": "default: none"
+            },
+            "ignorecaster": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": true,
+              "description": "default: true · aliases: ic"
+            },
+            "players": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false · aliases: playersonly"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "number",
+            "string"
+          ],
+          "default": 3.0,
+          "description": "Shorthand for inner."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "ring (aliases: donut)\nAttributes:\n • inner (double, default 3.0)\n • outer (double, default 6.0)\n • filter (string, default enemies)\n • limit (int, default 0)\n • sort (string, default none)\n • ignorecaster (boolean, default true)\n • players (boolean, default false)"
     },
     "targeter.self": {
       "anyOf": [
@@ -2573,6 +3717,46 @@
               "default": 0.5,
               "description": "default: 0.5 · aliases: rs"
             },
+            "filter": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "all",
+              "description": "default: all · aliases: f"
+            },
+            "limit": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": 0,
+              "description": "default: 0 · aliases: max"
+            },
+            "sort": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "none",
+              "description": "default: none"
+            },
+            "ignorecaster": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": true,
+              "description": "default: true · aliases: ic"
+            },
+            "players": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "default": false,
+              "description": "default: false · aliases: playersonly"
+            },
             "chance": {
               "type": "number",
               "minimum": 0.0,
@@ -2593,7 +3777,7 @@
           "type": "null"
         }
       ],
-      "description": "target (aliases: t)\nAttributes:\n • range (double, default 30.0)\n • raysize (double, default 0.5)"
+      "description": "target (aliases: t)\nAttributes:\n • range (double, default 30.0)\n • raysize (double, default 0.5)\n • filter (string, default all)\n • limit (int, default 0)\n • sort (string, default none)\n • ignorecaster (boolean, default true)\n • players (boolean, default false)"
     },
     "targeter.targetlocation": {
       "anyOf": [
@@ -2655,8 +3839,11 @@
           "type": "string",
           "examples": [
             "casterlocation",
+            "cone",
+            "line",
             "nearbyentities",
             "origin",
+            "ring",
             "self",
             "target",
             "targetlocation",
@@ -2673,6 +3860,18 @@
             },
             "cl": {
               "$ref": "#/definitions/targeter.casterlocation"
+            },
+            "cone": {
+              "$ref": "#/definitions/targeter.cone"
+            },
+            "line": {
+              "$ref": "#/definitions/targeter.line"
+            },
+            "ray": {
+              "$ref": "#/definitions/targeter.line"
+            },
+            "strip": {
+              "$ref": "#/definitions/targeter.line"
             },
             "nearbyentities": {
               "$ref": "#/definitions/targeter.nearbyentities"
@@ -2691,6 +3890,12 @@
             },
             "o": {
               "$ref": "#/definitions/targeter.origin"
+            },
+            "ring": {
+              "$ref": "#/definitions/targeter.ring"
+            },
+            "donut": {
+              "$ref": "#/definitions/targeter.ring"
             },
             "self": {
               "$ref": "#/definitions/targeter.self"
@@ -2799,6 +4004,49 @@
         }
       ],
       "description": "distance (aliases: dist)\nAttributes:\n • max (double, default 10.0)\n • min (double, default 0.0)"
+    },
+    "condition.hasaura": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": "",
+              "description": "default:  · aliases: name"
+            },
+            "stacks": {
+              "type": [
+                "string",
+                "string"
+              ],
+              "default": ">=1",
+              "description": "default: >=1 · aliases: s"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Probability (0-1) that the line runs."
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "string"
+          ],
+          "default": "",
+          "description": "Shorthand for id."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "hasaura (aliases: aura)\nAttributes:\n • id (string, default )\n • stacks (string, default >=1)"
     },
     "condition.health": {
       "anyOf": [
@@ -2920,6 +4168,7 @@
           "examples": [
             "class",
             "distance",
+            "hasaura",
             "health",
             "level",
             "permission"
@@ -2941,6 +4190,12 @@
             },
             "dist": {
               "$ref": "#/definitions/condition.distance"
+            },
+            "hasaura": {
+              "$ref": "#/definitions/condition.hasaura"
+            },
+            "aura": {
+              "$ref": "#/definitions/condition.hasaura"
             },
             "health": {
               "$ref": "#/definitions/condition.health"

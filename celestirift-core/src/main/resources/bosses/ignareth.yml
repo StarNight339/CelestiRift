@@ -1,0 +1,43 @@
+# =====================================================================
+#  Ignareth, the Star-Devouring Flame - a fire god that ate a star.
+#  Its skills live in skills/bosses/ignareth.yml.
+#  Spawn with: /cr boss spawn Ignareth
+#  Full field reference: bosses.yml
+#
+#  Tips for players: stand close during Solar Flare (the ring), run out
+#  during Supernova (the pull fights you), and bring Frost runes.
+# =====================================================================
+
+Ignareth:
+  type: WITHER_SKELETON
+  name: "<gradient:#fde047:#ff7a1a:#b91c1c><bold>☀ Ignareth, the Star-Devouring Flame</bold></gradient>"
+  health: 900
+  damage: 14
+  scale: 2.2
+  # OrionRP animated model (contents/celestirift/models/animated/ignareth.bbmodel). With it the
+  # boss is invisible and wears the model; without OrionRP or the model it looks like a giant
+  # wither skeleton. Animations it uses: see orionrp/README.md in the CelestiRift repository.
+  model: celestirift:ignareth
+  glowing: true
+  elements: { FIRE: 0, SOLAR: 0.5, BLACKFIRE: 0.5, FROST: 1.75, HOLY: 0.75 }
+  bossbar: { color: RED, style: NOTCHED_12, radius: 56 }
+  skills:
+    on-spawn: [Ignareth_Intro]
+    timer:
+    - { every: 80, skill: Ignareth_Brand }            # every 4 s
+    - { every: 100, skill: Ignareth_StarfireVolley }  # every 5 s
+    - { every: 160, skill: Ignareth_SolarFlare }      # every 8 s
+    on-damaged:
+    - { skill: Ignareth_FlameStep, chance: 0.07 }
+    phases:
+    - { below: 70%, skill: Ignareth_Constellation }
+    - { below: 40%, skill: Ignareth_Supernova }
+    - { below: 15%, skill: Ignareth_SunEater }
+    on-death: [Ignareth_DyingStar]
+  loot:
+    xp: 1200
+    drops:
+    - { gem: FireRune, chance: 1.0 }
+    - { gem: StarfallGem, chance: 0.4 }
+    - { gem: HolyRune, chance: 0.5 }
+    - { shardvoid: 2, chance: 0.6 }
