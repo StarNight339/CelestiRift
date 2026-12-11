@@ -1,0 +1,43 @@
+gem,thai,scale,tier,rarity,made_from,science,lore
+SingularityGem,ภาวะเอกฐาน,0 · ต้นกำเนิด,5,Legendary,Black Hole + Genesis ⟨Gravity⟩,Big Bang; Hawking Radiation,"Before size, before time: a single point that held everything."
+QuarkGem,ควาร์ก,1 · ควอนตัม,1,Common,Singularity,Standard Model,Never alone. It only shines in threes.
+ElectronGem,อิเล็กตรอน,1 · ควอนตัม,1,Common,Singularity,Standard Model; Chemical Bonds,A restless spark that never stops circling home.
+PhotonGem,โฟตอน,1 · ควอนตัม,1,Common,Singularity | Antimatter + Electron | Hydrogen×4 ⟨Strong Force⟩,Standard Model; Big Bang,The first light that ever escaped the dark.
+NeutrinoGem,นิวทริโน,1 · ควอนตัม,2,Uncommon,Singularity | Hydrogen×4 ⟨Weak Force⟩ | Supernova ⟨Weak Force⟩,Standard Model; Nuclear Fusion,It has passed through a thousand worlds and touched none.
+HiggsGem,ฮิกส์,1 · ควอนตัม,4,Epic,Singularity,Standard Model,"It weighs nothing you can hold, yet gives weight to all."
+AntimatterGem,ปฏิสสาร,1 · ควอนตัม,4,Epic,Singularity,Annihilation; Standard Model,Its touch unmakes. Its embrace becomes light.
+ProtonGem,โปรตอน,2 · นิวเคลียส,1,Common,Quark×3 ⟨Strong Force⟩,Standard Model; Fundamental Forces,Three sparks bound by an unbreakable oath.
+NeutronGem,นิวตรอน,2 · นิวเคลียส,1,Common,"Quark×3 ⟨Strong Force⟩ | Proton + Electron ⟨Weak Force, Gravity⟩",Standard Model; Radioactive Decay,The silent heart of every atom.
+HydrogenGem,ไฮโดรเจน,3 · อะตอม,1,Common,Proton + Electron ⟨Electromagnetism⟩,Big Bang; Nucleosynthesis,The simplest thing. The beginning of all things.
+HeliumGem,ฮีเลียม,3 · อะตอม,2,Uncommon,"Hydrogen×4 ⟨Strong Force, Weak Force⟩ | Uranium",Nuclear Fusion; Mass-Energy Equivalence,"Four became one, and the difference became light."
+CarbonGem,คาร์บอน,3 · อะตอม,2,Uncommon,Helium×3 ⟨Strong Force⟩,Nuclear Fusion; Nucleosynthesis,"Forged in a dying giant, it now remembers how to live."
+OxygenGem,ออกซิเจน,3 · อะตอม,2,Uncommon,Carbon + Helium ⟨Strong Force⟩,Nuclear Fusion; Nucleosynthesis,"The breath of stars, given to the living."
+SiliconGem,ซิลิคอน,3 · อะตอม,3,Rare,Oxygen×2 ⟨Strong Force⟩,Nuclear Fusion; Nucleosynthesis,The bones of every world.
+IronGem,เหล็ก,3 · อะตอม,3,Rare,"Silicon×2 ⟨Strong Force, Weak Force⟩",Nuclear Fusion; Nucleosynthesis; Gravitational Collapse,Where every star's fire ends.
+GoldGem,ทองคำ,3 · อะตอม,4,Epic,Iron + Neutron×3 ⟨Weak Force⟩,Nucleosynthesis,Born where dead stars collide.
+UraniumGem,ยูเรเนียม,3 · อะตอม,4,Epic,Gold + Neutron×3 ⟨Weak Force⟩,Nucleosynthesis; Radioactive Decay,It is slowly becoming something smaller.
+WaterGem,น้ำ,4 · โมเลกุลและสสาร,2,Uncommon,Hydrogen×2 + Oxygen ⟨Electromagnetism⟩,Chemical Bonds,The universe's oldest gift to life.
+StardustGem,ฝุ่นดาว,4 · โมเลกุลและสสาร,2,Uncommon,Silicon + Oxygen + Carbon ⟨Electromagnetism⟩ | Supernova,Nucleosynthesis; Stellar Evolution,You are made of this.
+LifeSeedGem,เมล็ดชีวิต,4 · โมเลกุลและสสาร,4,Epic,Carbon + Water + Hydrogen ⟨Electromagnetism⟩,Chemical Bonds,Small enough to drift between worlds. Patient enough to wait.
+NebulaGem,เนบิวลา,5 · ระบบดาวเคราะห์,3,Rare,Hydrogen×3 + Helium + Stardust ⟨Gravity⟩ | Supernova | Red Giant,Gravitational Collapse; Stellar Evolution,A cradle of stars not yet born.
+CometGem,ดาวหาง,5 · ระบบดาวเคราะห์,3,Rare,Water + Stardust ⟨Gravity⟩,Accretion,A frozen letter from the edge of the system.
+PlanetGem,ดาวเคราะห์,5 · ระบบดาวเคราะห์,3,Rare,Stardust + Iron ⟨Gravity⟩,Accretion; Gravitational Collapse,Dust that held on to dust until it became ground.
+MoonGem,ดวงจันทร์,5 · ระบบดาวเคราะห์,3,Rare,Planet×2 ⟨Gravity⟩,Accretion,"A world born from a collision, still circling its sibling."
+SparkGem,ประกาย (ดาวก่อนเกิด),6 · ดาวฤกษ์,2,Uncommon,Nebula ⟨Gravity⟩,Gravitational Collapse; Stellar Evolution,Too small to notice. Too stubborn to go out.
+SunGem,สุริยะ (ดาวลำดับหลัก),6 · ดาวฤกษ์,4,Epic,Spark + Hydrogen ⟨Strong Force⟩,Nuclear Fusion; Hydrostatic Equilibrium; Mass-Energy Equivalence,A spark that never stopped growing.
+RedGiantGem,ดาวยักษ์แดง,6 · ดาวฤกษ์,4,Epic,Sun ⟨Gravity⟩,Stellar Evolution; Nuclear Fusion,It burns brightest as it runs out of fuel.
+WhiteDwarfGem,ดาวแคระขาว,6 · ดาวฤกษ์,4,Epic,Red Giant ⟨Gravity⟩,Degeneracy Pressure; Stellar Evolution,The cooling heart of a star that once was.
+SupernovaGem,ซูเปอร์โนวา,6 · ดาวฤกษ์,5,Legendary,Red Giant + Iron ⟨Gravity⟩ | White Dwarf + Sun ⟨Gravity⟩,Gravitational Collapse; Nucleosynthesis; Stellar Evolution,A star's last breath seeds a thousand more.
+NeutronStarGem,ดาวนิวตรอน,6 · ดาวฤกษ์,5,Legendary,"Supernova + Neutron ⟨Gravity, Weak Force⟩",Degeneracy Pressure; Gravitational Collapse,"A whole sun, crushed into a city."
+PulsarGem,พัลซาร์,6 · ดาวฤกษ์,5,Legendary,Neutron Star ⟨Electromagnetism⟩,Degeneracy Pressure,A lighthouse ticking at the end of the dark.
+MagnetarGem,แมกนีตาร์,6 · ดาวฤกษ์,5,Legendary,"Neutron Star ⟨Electromagnetism, Electromagnetism⟩",Degeneracy Pressure,Its pull bends more than iron. It bends atoms.
+BlackHoleGem,หลุมดำ,6 · ดาวฤกษ์,5,Legendary,Supernova ⟨Gravity⟩ | Neutron Star×2 ⟨Gravity⟩,Gravitational Collapse; Hawking Radiation,Not even light returns.
+GalaxyGem,กาแล็กซี,7 · กาแล็กซี,5,Legendary,Sun×3 + Black Hole + Dark Matter ⟨Gravity⟩,Gravitational Collapse; Dark Universe,A hundred billion suns around a heart of darkness.
+QuasarGem,เควซาร์,7 · กาแล็กซี,5,Legendary,"Galaxy + Black Hole ⟨Electromagnetism, Gravity⟩",Accretion,A hungry dark that outshines its own galaxy.
+DarkMatterGem,สสารมืด,8 · เอกภพ,5,Legendary,Singularity,Dark Universe,"Unseen, it holds every galaxy together."
+DarkEnergyGem,พลังงานมืด,8 · เอกภพ,5,Legendary,Singularity,Dark Universe,"It pushes everything apart, and grows stronger."
+GenesisGem,ปฐมกำเนิด,8 · เอกภพ,5,Legendary,Spark + Sun + Supernova,Stellar Evolution; Nucleosynthesis,Every sun was once a spark. Every spark is the ember of a sun.
+GravityGem,แรงโน้มถ่วง,แรงพื้นฐาน (ตัวเร่ง),3,Rare,Singularity,Fundamental Forces; Gravitational Collapse,The weakest force. The one that never lets go.
+ElectromagnetismGem,แรงแม่เหล็กไฟฟ้า,แรงพื้นฐาน (ตัวเร่ง),3,Rare,Singularity,Fundamental Forces; Chemical Bonds,"It binds, it charges, it shines."
+StrongForceGem,แรงนิวเคลียร์เข้ม,แรงพื้นฐาน (ตัวเร่ง),3,Rare,Singularity,Fundamental Forces; Nuclear Fusion,"The strongest grip in the universe, and the shortest reach."
+WeakForceGem,แรงนิวเคลียร์อ่อน,แรงพื้นฐาน (ตัวเร่ง),3,Rare,Singularity,Fundamental Forces; Radioactive Decay,It changes what things are.

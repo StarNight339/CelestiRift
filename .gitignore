@@ -9,3 +9,8 @@ backup/
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Obsidian per-user state (the vault's shared settings are committed)
+vault/.obsidian/workspace*.json
+vault/.obsidian/cache
+vault/.trash/
