@@ -83,7 +83,7 @@ public final class GemItems {
         Augment augment = Augment.NONE;
         String augStr = pdc.get(augKey, PersistentDataType.STRING);
         if (augStr != null) {
-            augment = Augment.deserialize(augStr.split(""), 0);
+            augment = Augment.deserialize(augStr.split("\u001F"), 0);
         }
         return new SkillGem(id, type, skill, tier, trigger, augment);
     }
@@ -151,7 +151,7 @@ public final class GemItems {
                 .name("<gradient:#2b0055:#8000ff><bold>Shardvoid</bold></gradient>")
                 .loreMini(List.of(
                         "<gray>Adds a socket slot to a weapon.",
-                        "<dark_gray>Place with a weapon in /cr socket"))
+                        "<dark_gray>Place with a weapon in /socket"))
                 .glint(true)
                 .model(plugin.resourcePack().model("shardvoid"))
                 .build();
@@ -199,7 +199,7 @@ public final class GemItems {
      * ▸ Rare ★★★☆☆
      * flavour lines from gems.yml
      *
-     * Socket into a weapon · /cr socket
+     * Socket into a weapon · /socket
      * </pre>
      */
     private List<Component> buildLore(GemDef def) {
@@ -256,8 +256,8 @@ public final class GemItems {
             }
         }
         lore.add(Component.empty());
-        lore.add(line(def.isPassive() ? "<dark_gray>Socket into a weapon or armor · /cr socket"
-                : "<dark_gray>Socket into a weapon · /cr socket"));
+        lore.add(line(def.isPassive() ? "<dark_gray>Socket into a weapon or armor · /socket"
+                : "<dark_gray>Socket into a weapon · /socket"));
         return lore;
     }
 

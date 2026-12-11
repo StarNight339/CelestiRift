@@ -1,6 +1,7 @@
 package com.celestirift.util;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -16,7 +17,7 @@ public final class CooldownManager {
         if (perSkill == null) {
             return 0;
         }
-        Long readyAt = perSkill.get(skill.toLowerCase());
+        Long readyAt = perSkill.get(key(skill));
         if (readyAt == null) {
             return 0;
         }
@@ -33,10 +34,31 @@ public final class CooldownManager {
             return;
         }
         cooldowns.computeIfAbsent(player, k -> new HashMap<>())
-                .put(skill.toLowerCase(), System.currentTimeMillis() + (long) (seconds * 1000));
+                .put(key(skill), System.currentTimeMillis() + (long) (seconds * 1000));
     }
 
     public void clear(UUID player) {
         cooldowns.remove(player);
+    }
+
+    /**
+     * Forget a player's cooldowns that have already run out (call on quit). Running ones
+     * are kept so relogging can't reset them; without this the map grows with every
+     * player who ever joined.
+     */
+    public void prune(UUID player) {
+        Map<String, Long> perSkill = cooldowns.get(player);
+        if (perSkill == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        perSkill.values().removeIf(readyAt -> readyAt <= now);
+        if (perSkill.isEmpty()) {
+            cooldowns.remove(player);
+        }
+    }
+
+    private static String key(String skill) {
+        return skill.toLowerCase(Locale.ROOT);
     }
 }

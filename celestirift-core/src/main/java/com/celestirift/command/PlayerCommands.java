@@ -20,6 +20,7 @@ import java.util.List;
  * <ul>
  *   <li>{@code /class} — your class and the list; {@code /class choose <id>}; {@code /class info <id>}</li>
  *   <li>{@code /profile [player]} — level, XP, class, mana</li>
+ *   <li>{@code /socket} — the socket workbench; {@code /socket trigger} — change gem triggers</li>
  * </ul>
  */
 public final class PlayerCommands {
@@ -30,7 +31,36 @@ public final class PlayerCommands {
         plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(classCommand(plugin), "Choose and view RPG classes.", List.of("classes"));
             event.registrar().register(profileCommand(plugin), "Your level, XP, class and mana.", List.of("stats"));
+            event.registrar().register(socketCommand(plugin), "Socket gems into your weapon.", List.of("sockets"));
         });
+    }
+
+    // ------------------------------------------------------------------ /socket
+
+    /** Permission for the socket workbench and the trigger menu ({@code /socket}, {@code /socket trigger}). */
+    public static final String SOCKET_PERMISSION = "celestirift.socket";
+
+    private static com.mojang.brigadier.tree.LiteralCommandNode<CommandSourceStack> socketCommand(CelestiRift plugin) {
+        return Commands.literal("socket")
+                .requires(src -> src.getSender().hasPermission(SOCKET_PERMISSION))
+                .executes(ctx -> {
+                    Player p = Cmd.self(ctx, "Only players can open the socket menu.");
+                    if (p == null) {
+                        return Cmd.FAIL;
+                    }
+                    plugin.openSocketMenu(p);
+                    return Cmd.OK;
+                })
+                // Not a top-level /trigger: that name belongs to the vanilla scoreboard command.
+                .then(Commands.literal("trigger").executes(ctx -> {
+                    Player p = Cmd.self(ctx, "Only players can open the trigger menu.");
+                    if (p == null) {
+                        return Cmd.FAIL;
+                    }
+                    plugin.openTriggerMenu(p);
+                    return Cmd.OK;
+                }))
+                .build();
     }
 
     // ------------------------------------------------------------------ /class

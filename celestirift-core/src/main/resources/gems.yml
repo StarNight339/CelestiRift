@@ -5,14 +5,14 @@
 #    gems/fire.yml  frost.yml  holy.yml  shadow.yml  storm.yml  steel.yml  runes.yml  elements.yml
 #  The skill each gem grants is in skills/gems/<skill>.yml.
 #
-#  Give one with /cr gem <GemId> [player]   ·   socket it with /cr socket
+#  Give one with /cr gem <GemId> [player]   ·   socket it with /socket
 #  The tooltip is built for you: skill description, trigger, mana, cooldown, tier stars.
 #
 #  <GemId>:
 #    skill     (active) the skill it grants
 #    type      ACTIVE (default) or PASSIVE (a rune that boosts the weapon's skills)
 #    tier      1-5: Common, Uncommon, Rare, Epic, Legendary (colours + stars)
-#    trigger   default trigger (players can change it in /cr trigger):
+#    trigger   default trigger (players can change it in /socket trigger):
 #              RIGHT_CLICK, LEFT_CLICK, SWAP_HANDS, DROP_ITEM, SNEAK, UNSNEAK, ATTACK,
 #              CRIT, PROJECTILE_HIT, KILL, DAMAGED, LOW_HEALTH, TIMER, JOIN
 #    name      MiniMessage name (default: "<Tier> Skill Gem" in tier colours)

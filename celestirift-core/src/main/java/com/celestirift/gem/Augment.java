@@ -89,18 +89,34 @@ public record Augment(double power, double range, double cooldown,
         return out;
     }
 
+    /** Largest multiplier read back from an item; stops edited items from doing unlimited damage. */
+    static final double MAX_MULTIPLIER = 10;
+    /** Longest buff read back from an item (one hour). */
+    static final int MAX_BUFF_TICKS = 72_000;
+    /** Highest buff level read back from an item. */
+    static final int MAX_BUFF_LEVEL = 10;
+
+    /**
+     * Read the fields written by {@link #toFields()}. Item data can be edited (creative mode,
+     * other plugins), so values are bounded: non-numbers fall back to {@link #NONE}, and
+     * NaN/Infinity or out-of-range numbers are clamped.
+     */
     public static Augment deserialize(String[] parts, int offset) {
         try {
             return new Augment(
-                    Double.parseDouble(parts[offset]),
-                    Double.parseDouble(parts[offset + 1]),
-                    Double.parseDouble(parts[offset + 2]),
+                    multiplier(Double.parseDouble(parts[offset])),
+                    multiplier(Double.parseDouble(parts[offset + 1])),
+                    multiplier(Double.parseDouble(parts[offset + 2])),
                     parts[offset + 3],
-                    Integer.parseInt(parts[offset + 4]),
-                    Integer.parseInt(parts[offset + 5]),
+                    Math.max(0, Math.min(MAX_BUFF_TICKS, Integer.parseInt(parts[offset + 4]))),
+                    Math.max(0, Math.min(MAX_BUFF_LEVEL, Integer.parseInt(parts[offset + 5]))),
                     parts.length > offset + 6 ? parts[offset + 6] : "");
         } catch (RuntimeException e) {
             return NONE;
         }
+    }
+
+    private static double multiplier(double v) {
+        return Double.isFinite(v) ? Math.max(0, Math.min(MAX_MULTIPLIER, v)) : 1;
     }
 }

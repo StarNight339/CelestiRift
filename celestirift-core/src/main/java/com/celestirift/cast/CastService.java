@@ -212,7 +212,7 @@ public final class CastService {
             }
             if (ch.elapsed % 2 == 0) {
                 plugin.messages().actionBar(player, "cast.casting", Messages.p("skill", skill.name()),
-                        Messages.p("bar", bar(ch.elapsed, total)),
+                        Messages.mm("bar", bar(ch.elapsed, total)),
                         Messages.p("remaining", Messages.fmt1((total - ch.elapsed) / 20.0)));
             }
         }, 1L, 1L);

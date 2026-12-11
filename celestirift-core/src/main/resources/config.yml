@@ -50,7 +50,7 @@ mana:
 # ---------------------------------------------------------------------------
 # Skills are delivered as Skill Gems: give one with
 #   /cr gem <skill> [tier 1-5] [trigger] [player]
-# then socket it into a weapon with /cr socket (a menu opens). While the weapon
+# then socket it into a weapon with /socket (a menu opens). While the weapon
 # is held, its socketed skills fire on their trigger. Re-bind a socket's trigger
 # later with /cr item settrigger <skill> <trigger>.
 gems:

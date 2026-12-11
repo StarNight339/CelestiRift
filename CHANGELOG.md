@@ -113,6 +113,11 @@ before updating. Existing skills, gems and fusions keep working.
 - Bosses: one file per boss in `bosses/`, with boss bar, timer, damage, phase and death skills,
   and their own `loot:`. Bosses survive restarts and chunk unloads.
 - Level-ups and XP show on the action bar (no titles).
+- Players open the socket workbench with `/socket` (alias `/sockets`) and change gem
+  triggers with `/socket trigger`. Permission `celestirift.socket`, given to everyone by
+  default; deny it to keep socketing admin-only. `/cr socket` and `/cr trigger` still work.
+- Dying with the socket menu open drops the weapon with the rest of the inventory (or keeps
+  it with keepInventory) instead of losing it.
 
 ### Production
 - Safe reload: if a YAML file has a syntax error, `/cr reload` keeps the previous content and
@@ -121,6 +126,19 @@ before updating. Existing skills, gems and fusions keep working.
   skill. The error is logged at most every 30 s per line.
 - `settings.debug: true` logs every cast result and full stack traces.
 - Player mana, level, XP and class are stored on the player and survive restarts.
+- The socket menu takes the held weapon only once the menu is open, so a menu that another
+  plugin blocks can no longer lose the weapon.
+- A gem taken out of a socket comes back with the same id and tier that went in (sockets
+  written by older versions still read, and fall back to the old best guess).
+- Attack, crit, projectile-hit and damaged triggers no longer fire on hits that another
+  plugin cancelled (for example a WorldGuard region without PvP).
+- The cast-time bar shows its colours instead of raw `<aqua>` tags.
+- `/cr gem`, `/cr shardvoid` and `/cr fuse` drop what doesn't fit in a full inventory instead
+  of losing it. `/cr fuse` counts every gem in a stack, so recipes that need two of the same
+  gem work from a single stack.
+- Rune values read from items are bounded (no NaN/Infinity or huge multipliers from edited items).
+- Rune buffs apply once per trigger, not once per matching gem on the weapon.
+- Finished cooldowns are forgotten when a player leaves (running ones are kept).
 
 ### Documentation
 - New docs in `docs/en` and `docs/th` (13 chapters each, plus the generated attribute

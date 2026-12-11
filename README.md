@@ -28,7 +28,7 @@ extend it through a public API.
 ## Quick start
 
 1. Drop `CelestiRift-<version>.jar` into `plugins/` and start the server.
-2. `/cr gem EmberGem`, hold a sword, `/cr socket`, click the gem, then right-click.
+2. `/cr gem EmberGem`, hold a sword, `/socket`, click the gem, then right-click.
 3. `/cr dummy spawn` and try your skills. Edit `plugins/CelestiRift/skills/`, then `/cr reload`.
 
 More: [Getting started](docs/en/01-getting-started.md) · [เริ่มต้นใช้งาน](docs/th/01-getting-started.md)

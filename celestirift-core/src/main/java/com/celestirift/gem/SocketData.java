@@ -27,19 +27,32 @@ import java.util.List;
  */
 public final class SocketData {
 
-    private static final String US = "";   // field separator inside a socket
+    private static final String US = "\u001F";    // field separator inside a socket
     private static final String GS = ";";         // separator between sockets
 
-    /** One socket. Passive sockets have {@code trigger == null} and carry an augment. */
-    public record Socket(SocketType type, @Nullable TriggerType trigger, String skill, Augment augment) {
+    /**
+     * One socket. Passive sockets have {@code trigger == null} and carry an augment.
+     * Active sockets remember the gem they came from ({@code gemId}, {@code tier}; "" and 0
+     * when unknown, e.g. sockets written by older versions) so taking it out gives the same gem back.
+     */
+    public record Socket(SocketType type, @Nullable TriggerType trigger, String skill, Augment augment,
+                         String gemId, int tier) {
         public static Socket active(TriggerType trigger, String skill) {
-            return new Socket(SocketType.ACTIVE, trigger, skill, Augment.NONE);
+            return active(trigger, skill, "", 0);
+        }
+        public static Socket active(TriggerType trigger, String skill, @Nullable String gemId, int tier) {
+            return new Socket(SocketType.ACTIVE, trigger, skill, Augment.NONE, gemId == null ? "" : gemId,
+                    Math.max(0, Math.min(5, tier)));
         }
         public static Socket passive(Augment augment) {
-            return new Socket(SocketType.PASSIVE, null, "", augment);
+            return new Socket(SocketType.PASSIVE, null, "", augment, "", 0);
         }
         public boolean isActive() {
             return type == SocketType.ACTIVE;
+        }
+        /** The same socket on another trigger (keeps where the gem came from). */
+        public Socket withTrigger(TriggerType newTrigger) {
+            return new Socket(type, newTrigger, skill, augment, gemId, tier);
         }
     }
 
@@ -131,7 +144,7 @@ public final class SocketData {
             return out;
         }
         for (String part : raw.split(GS)) {
-            Socket s = parseSocket(part);
+            Socket s = parse(part);
             if (s != null) {
                 out.add(s);
             }
@@ -139,12 +152,38 @@ public final class SocketData {
         return out;
     }
 
-    private @Nullable Socket parseSocket(String part) {
+    /** One socket as stored; {@link #parse} reads it back. Package-private for tests. */
+    static String encode(Socket s) {
+        if (s.isActive()) {
+            return s.gemId().isEmpty() && s.tier() == 0
+                    ? String.join(US, "A", s.trigger().name(), s.skill())
+                    : String.join(US, "A", s.trigger().name(), s.skill(), s.gemId(), String.valueOf(s.tier()));
+        }
+        List<String> f = new ArrayList<>();
+        f.add("P");
+        f.addAll(List.of(s.augment().toFields()));
+        return String.join(US, f);
+    }
+
+    /** One stored socket, or null if it can't be read. Package-private for tests. */
+    static @Nullable Socket parse(String part) {
         if (part.contains(US)) {
             String[] f = part.split(US, -1);
             if (f[0].equals("A") && f.length >= 3) {
                 TriggerType t = TriggerType.fromString(f[1]);
-                return (t == null) ? null : Socket.active(t, f[2]);
+                if (t == null) {
+                    return null;
+                }
+                // A{US}TRIGGER{US}skill[{US}gemId{US}tier] - the origin fields were added later.
+                int tier = 0;
+                if (f.length >= 5) {
+                    try {
+                        tier = Integer.parseInt(f[4]);
+                    } catch (NumberFormatException ignored) {
+                        // unknown tier: unsocketing falls back to the gem definition
+                    }
+                }
+                return Socket.active(t, f[2], f.length >= 5 ? f[3] : "", tier);
             }
             if (f[0].equals("P") && f.length >= 7) {
                 return Socket.passive(Augment.deserialize(f, 1));
@@ -231,7 +270,7 @@ public final class SocketData {
         for (int i = 0; i < sockets.size(); i++) {
             if (sockets.get(i).isActive()) {
                 if (seen == activeIndex) {
-                    sockets.set(i, Socket.active(newTrigger, sockets.get(i).skill()));
+                    sockets.set(i, sockets.get(i).withTrigger(newTrigger));
                     write(item, sockets);
                     return true;
                 }
@@ -245,7 +284,7 @@ public final class SocketData {
         List<Socket> sockets = get(item);
         for (int i = 0; i < sockets.size(); i++) {
             if (sockets.get(i).isActive() && sockets.get(i).skill().equalsIgnoreCase(skill)) {
-                sockets.set(i, Socket.active(newTrigger, sockets.get(i).skill()));
+                sockets.set(i, sockets.get(i).withTrigger(newTrigger));
                 write(item, sockets);
                 return true;
             }
@@ -266,18 +305,7 @@ public final class SocketData {
 
         String encoded = null;
         if (!sockets.isEmpty()) {
-            List<String> parts = new ArrayList<>();
-            for (Socket s : sockets) {
-                if (s.isActive()) {
-                    parts.add(String.join(US, "A", s.trigger().name(), s.skill()));
-                } else {
-                    List<String> f = new ArrayList<>();
-                    f.add("P");
-                    for (String v : s.augment().toFields()) f.add(v);
-                    parts.add(String.join(US, f));
-                }
-            }
-            encoded = String.join(GS, parts);
+            encoded = String.join(GS, sockets.stream().map(SocketData::encode).toList());
         }
 
         // Rebuild the managed lore block.
