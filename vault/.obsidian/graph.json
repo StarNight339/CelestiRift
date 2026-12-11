@@ -1,0 +1,100 @@
+{
+  "colorGroups": [
+    {
+      "query": "path:\"Gems/0 Origin\"",
+      "color": {
+        "a": 1,
+        "rgb": 16777215
+      }
+    },
+    {
+      "query": "path:\"Gems/1 Quantum\"",
+      "color": {
+        "a": 1,
+        "rgb": 11032055
+      }
+    },
+    {
+      "query": "path:\"Gems/2 Nuclear\"",
+      "color": {
+        "a": 1,
+        "rgb": 3718648
+      }
+    },
+    {
+      "query": "path:\"Gems/3 Atomic\"",
+      "color": {
+        "a": 1,
+        "rgb": 2278750
+      }
+    },
+    {
+      "query": "path:\"Gems/4 Molecular\"",
+      "color": {
+        "a": 1,
+        "rgb": 3003583
+      }
+    },
+    {
+      "query": "path:\"Gems/5 Planetary\"",
+      "color": {
+        "a": 1,
+        "rgb": 16628340
+      }
+    },
+    {
+      "query": "path:\"Gems/6 Stellar\"",
+      "color": {
+        "a": 1,
+        "rgb": 16436245
+      }
+    },
+    {
+      "query": "path:\"Gems/7 Galactic\"",
+      "color": {
+        "a": 1,
+        "rgb": 16020150
+      }
+    },
+    {
+      "query": "path:\"Gems/8 Cosmic\"",
+      "color": {
+        "a": 1,
+        "rgb": 7153881
+      }
+    },
+    {
+      "query": "path:\"Gems/F Forces\"",
+      "color": {
+        "a": 1,
+        "rgb": 10265519
+      }
+    },
+    {
+      "query": "path:\"Science\"",
+      "color": {
+        "a": 1,
+        "rgb": 3900150
+      }
+    },
+    {
+      "query": "path:\"Lore\"",
+      "color": {
+        "a": 1,
+        "rgb": 16639626
+      }
+    },
+    {
+      "query": "path:\"Tables\"",
+      "color": {
+        "a": 1,
+        "rgb": 16639626
+      }
+    }
+  ],
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "showArrow": true
+}
